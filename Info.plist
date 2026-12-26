@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleDisplayName</key>
+	<string>Finer</string>
+	<key>CFBundleExecutable</key>
+	<string>Finer</string>
+	<key>CFBundleIconFile</key>
+	<string>Finer.icns</string>
+	<key>CFBundleIconName</key>
+	<string>Finer</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.findelier.mac</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Finer</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.1.2</string>
+	<key>CFBundleVersion</key>
+	<string>8</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Finer показывает путь активного окна Finder, переходит к введённой папке и считает размер выделенных файлов и папок.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Для подсчёта размера выделенных файлов и папок на рабочем столе.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Для подсчёта размера выделенных файлов и папок в «Документах».</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Для подсчёта размера выделенных файлов и папок в «Загрузках».</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Для подсчёта размера выделенных файлов и папок на сетевом диске.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Для подсчёта размера выделенных файлов и папок на съёмном диске.</string>
+</dict>
+</plist>

@@ -1,0 +1,15 @@
+{
+  "fill": { "solid": "extended-srgb:0.60,0.75,1.00,1.00" },
+  "groups": [{
+    "layers": [{
+      "image-name": "Finer.png",
+      "name": "Finer",
+      "glass": false,
+      "position": { "scale": 1.255, "translation-in-points": [0,0] }
+    }],
+    "shadow": { "kind": "neutral", "opacity": 0 },
+    "specular": false,
+    "translucency": { "enabled": false, "value": 0.5 }
+  }],
+  "supported-platforms": { "squares": "shared" }
+}
