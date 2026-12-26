@@ -1,6 +1,6 @@
 # Finer — контекст для следующей сессии
 
-Состояние на **26 декабря 2026 года, 14:38 МСК**. Рабочая папка на этом Mac — `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В ней нет Git-репозитория. Пользователь общается на русском.
+Состояние на **26 декабря 2026 года, 14:41 МСК**. Рабочая папка на этом Mac — `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В корне проекта Git-репозитория нет; рабочий клон для GitHub — `work/github/Finer`. Пользователь общается на русском.
 
 ## С чего продолжить
 
@@ -12,6 +12,7 @@
 | Инструкция пользователя, сочетания клавиш и восстановление доступа | [README.md](outputs/Finer-Source/README.md) |
 | Проверенный выпуск 1.2.0 с приложением и исходниками | [outputs/Finer-1.2.0.zip](outputs/Finer-1.2.0.zip) |
 | Публичный репозиторий на GitHub | https://github.com/gmananton/Finer (ветка `main`) |
+| Рабочий клон для публикации | [work/github/Finer](work/github/Finer/) |
 | Релиз 1.2.0 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.2.0 |
 | Предыдущий выпуск 1.1.2 | [outputs/Finer-1.1.2.zip](outputs/Finer-1.1.2.zip) |
 | Предыдущий релиз 1.1.2 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.1.2 |
