@@ -12,8 +12,8 @@ Finer is a small macOS menu-bar utility that makes Finder more convenient:
 - **Path bar** — an editable address for the active folder.
 - **Selection size** — the total size of the selected files and folders.
 - **Name conflicts** — Keep Both, Skip, Stop, and Replace directly in Finder’s dialog, plus Esc to cancel the whole operation.
-- **Delete and ⇧Delete** — move the selection to the Trash or ask Finder to delete it immediately (1.3.0 test build).
-- **Create** — a Finder context submenu for new folders and empty files (1.3.0 test build).
+- **Delete and ⇧Delete** — move the selection to the Trash or ask Finder to delete it immediately.
+- **Create** — a Finder context submenu for new folders and empty files.
 
 The interface is available in **English, Russian, German, French, Spanish, Portuguese, Japanese, and Simplified Chinese**. Choose a language in Finer’s menu under **Language**; **System** follows the macOS language selected for the app.
 
@@ -25,9 +25,9 @@ Finer runs on top of Finder and does not modify it. The app is written in Swift/
 
 ## Download and install
 
-[Finer 1.2.1](https://github.com/gmananton/Finer/releases/tag/v1.2.1) runs natively on Apple Silicon and Intel Macs with macOS 13 or later. The [ZIP archive](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip) contains `Finer.app` and the source code. You can verify the download with the [SHA-256 checksum](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip.sha256).
+[Finer 1.3.0](https://github.com/gmananton/Finer/releases/tag/v1.3.0) runs natively on Apple Silicon and Intel Macs with macOS 13 or later. The [ZIP archive](https://github.com/gmananton/Finer/releases/download/v1.3.0/Finer-1.3.0.zip) contains `Finer.app` and the source code. You can verify the download with the [SHA-256 checksum](https://github.com/gmananton/Finer/releases/download/v1.3.0/Finer-1.3.0.zip.sha256).
 
-1. Download the archive, unpack it, and move `Finer.app` to Applications.
+1. Download and unpack the archive. If Finer is running, quit it. Move `Finer.app` to Applications, replacing the previous version.
 2. Open Finer. A smile-slider icon appears in the menu bar. Finer saves each feature setting independently. Launch at login is available in the Finer menu.
 3. The build is signed locally, without Apple notarization. If macOS will not open the downloaded app, right-click it and choose **Open**, or go to **System Settings** → **Privacy & Security**, scroll down to Finer, and click **Open Anyway**. On some macOS versions you may need this command instead:
 
@@ -39,12 +39,11 @@ Finer runs on top of Finder and does not modify it. The app is written in Swift/
 5. For the four buttons, the window switcher and the Delete shortcuts, enable Finer under **Accessibility** (in macOS 27 this section is called **Device Control and Data Access**).
 6. For thumbnails in the window switcher, enable Finer under **Screen & System Audio Recording**. Without this permission, the switcher still works, but it shows app icons instead of window previews and adds a hint at the bottom of the panel.
 7. If the path bar or status bar is hidden in Finder, turn it on in Finder’s **View** menu: **Show Path Bar** (⌥⌘P) and **Show Status Bar** (⌘/).
+8. For **Create → Folder…** and **Create → File…**, choose **Create menu in Finder…** in Finer’s menu and enable the **Finer** extension.
 
 macOS permission dialogs and the names of system settings use the macOS language. The Finer interface language is selected separately in Finer’s menu.
 
-## File actions in the 1.3.0 test build
-
-These features are available in the current source build. The published 1.2.1 download predates them.
+## File actions in Finder
 
 ### Delete shortcuts
 
@@ -89,7 +88,7 @@ While the cursor is in a secure password field, macOS does not pass key presses 
 
 In the standard layout, the address occupies the place of the native path bar above the status bar and starts to the right of the sidebar. If the path bar is hidden or the window is too narrow, the field appears separately. Other positions are available in **Path bar settings**. The panels follow the active window and hide when another app becomes active.
 
-In 1.2.1, the path bar stays visible and follows the Finder window more closely as you drag it. Very fast changes of direction can still cause a brief offset.
+The path bar stays visible and follows the Finder window more closely as you drag it. Very fast changes of direction can still cause a brief offset.
 
 | Action | How |
 | --- | --- |
