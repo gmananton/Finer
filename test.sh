@@ -11,11 +11,11 @@ xcrun swiftc -swift-version 5 Sources/{Layout,Localization,Path,Measurement,Sele
 xcrun swiftc -swift-version 5 Sources/{Localization,SwitchModel}.swift Tests/Switch.swift -o "$temp/switch"
 "$temp/switch"
 if [[ "${1:-}" == "--ui" ]]; then
-    xcrun swiftc -swift-version 5 Sources/{Layout,Localization,Bar}.swift Tests/Panel.swift -o "$temp/panel"
+    xcrun swiftc -swift-version 5 Sources/{Layout,Localization,Bar,WindowMotion}.swift Tests/Panel.swift -o "$temp/panel"
     "$temp/panel"
     xcrun swiftc -swift-version 5 Sources/{Localization,SwitchModel,SwitchPanel}.swift Tests/SwitchView.swift -o "$temp/switchview"
     "$temp/switchview"
-    xcrun swiftc -swift-version 5 -D FINER_TEST Sources/{Layout,Bar,Finder,Path,Movement,Overlay,Measurement,Localization,Conflict,ConflictPanel,ConflictEscape}.swift Tests/Motion.swift -o "$temp/motion"
+    xcrun swiftc -swift-version 5 -D FINER_TEST Sources/{Layout,Bar,Finder,Path,Movement,WindowMotion,Overlay,Measurement,Localization,Conflict,ConflictPanel,ConflictEscape}.swift Tests/Motion.swift -o "$temp/motion"
     "$temp/motion"
     sources=(Sources/[A-Z]*.swift)
     xcrun swiftc -swift-version 5 -D FINER_TEST "${sources[@]}" Tests/Interface.swift -o "$temp/ui"

@@ -23,7 +23,7 @@ Finer runs on top of Finder and does not modify it. The app is written in Swift/
 
 ## Download and install
 
-Latest release: [Finer 1.2.0](https://github.com/gmananton/Finer/releases/latest). It is a universal build for Apple Silicon and Intel, for macOS 13 or later. The archive contains `Finer.app` and the source. The SHA-256 checksum is attached to the release as `Finer-1.2.0.zip.sha256`.
+[Finer 1.2.1](https://github.com/gmananton/Finer/releases/tag/v1.2.1) runs natively on Apple Silicon and Intel Macs with macOS 13 or later. The [ZIP archive](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip) contains `Finer.app` and the source code. You can verify the download with the [SHA-256 checksum](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip.sha256).
 
 1. Download the archive, unpack it, and move `Finer.app` to Applications.
 2. Open Finer. A smile-slider icon appears in the menu bar. All four features are enabled by default and are saved independently; Launch at login can be enabled in the Finer menu.
@@ -70,6 +70,8 @@ While the cursor is in a secure password field, macOS does not pass key presses 
 ### Path bar
 
 In the standard layout, the address occupies the place of the native path bar above the status bar and starts to the right of the sidebar. If the path bar is hidden or the window is too narrow, the field appears separately. Other positions are available in **Path bar settings**. The panels follow the active window and hide when another app becomes active.
+
+In 1.2.1, the path bar stays visible and follows the Finder window more closely as you drag it. Very fast changes of direction can still cause a brief offset.
 
 | Action | How |
 | --- | --- |

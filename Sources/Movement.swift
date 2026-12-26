@@ -1,8 +1,7 @@
 import AppKit
 
-/// Capture a press promptly even if Finder starts a modal window drag.
-/// The monitor only sees mouse gestures and is removed outside Finder.
-/// During a gesture, ask Quartz for just one window, independently of Apple Events.
+/// Follow real window moves, including drags during Finder's modal event loop.
+/// Mouse events and a short-lived timer also cover missing notifications.
 final class WindowFollower {
     private var monitor: Any?
     private var timer: Timer?
@@ -15,8 +14,10 @@ final class WindowFollower {
     private var releasedAt: TimeInterval?
     var onBegin: ((NSPoint) -> Void)?
     var onFrame: ((FinderFrame) -> Void)?
+    var onRelease: (() -> Void)?
     var onEnd: (() -> Void)?
     var isTracking: Bool { timer != nil }
+    var isDragging: Bool { isTracking && releasedAt == nil }
 
     init(isMouseDown: @escaping () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 }) {
         self.isMouseDown = isMouseDown
@@ -27,10 +28,13 @@ final class WindowFollower {
             detach()
             self.pid = pid
             self.number = number
+            WindowMotion.observe(self, number: number) { [weak self] in
+                self?.readFrame()
+            }
             monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) {
                 [weak self] event in
                 guard let self else { return }
-                if event.type == .leftMouseUp { self.sample() }
+                if event.type == .leftMouseUp || self.isTracking { self.sample() }
                 else { self.start() }
             }
         }
@@ -39,15 +43,22 @@ final class WindowFollower {
     }
 
     private func start() {
-        releasedAt = nil
         guard timer == nil, number > 0 else { return }
-        onBegin?(NSEvent.mouseLocation)
         let clock = Timer(timeInterval: 1.0 / 120.0, repeats: true) { [weak self] _ in
             self?.sample()
         }
         RunLoop.main.add(clock, forMode: .common)
         timer = clock
+        onBegin?(NSEvent.mouseLocation)
         sample()
+    }
+
+    private func readFrame() {
+        guard let current = FinderFrame.front(pid: pid, only: number), current.number == number,
+              current != lastWindow else { return }
+        lastChange = ProcessInfo.processInfo.systemUptime
+        lastWindow = current
+        onFrame?(current)
     }
 
     private func sample() {
@@ -55,20 +66,16 @@ final class WindowFollower {
         let now = ProcessInfo.processInfo.systemUptime
         let mouse = NSEvent.mouseLocation
         let down = isMouseDown()
-        if !down && releasedAt == nil { releasedAt = now }
+        let justReleased = !down && releasedAt == nil
+        if down { releasedAt = nil }
+        else if justReleased { releasedAt = now }
         if mouse != lastMouse {
             lastChange = now
             lastMouse = mouse
         }
         // Keep a few frames after release for macOS window snapping.
-        if !down || now - lastChange < 0.075 {
-            if let current = FinderFrame.front(pid: pid, only: number), current.number == number,
-               current != lastWindow {
-                lastChange = now
-                lastWindow = current
-                onFrame?(current)
-            }
-        }
+        if !down || now - lastChange < 0.075 { readFrame() }
+        if justReleased { onRelease?() }
         if !down, let releasedAt, now - releasedAt >= 0.09 {
             stop()
             onEnd?()
@@ -84,6 +91,7 @@ final class WindowFollower {
     }
 
     func detach() {
+        WindowMotion.remove(self)
         stop()
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil

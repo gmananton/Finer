@@ -1,6 +1,5 @@
 import AppKit
 import ApplicationServices
-import QuartzCore
 
 private final class ChoiceButton: NSButton {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -62,9 +61,8 @@ final class ConflictPanel: NSPanel {
     }
 
     func follow(_ origin: CGPoint) {
-        guard isVisible, frame.origin != origin else { return }
-        setFrameOrigin(origin)
-        CATransaction.flush()
+        guard isVisible else { return }
+        WindowMotion.movePanel(self, to: origin)
     }
 
     @objc private func chosen(_ sender: NSButton) {

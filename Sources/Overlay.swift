@@ -63,11 +63,11 @@ final class SizeOverlay {
             guard let frame = Layout.sizeLabel(window: window,
                                            labelWidth: string.size().width, modern: modern),
                   NSScreen.screens.contains(where: { $0.frame.contains(frame) }) else { continue }
-            let moving = panel.isVisible && panel.frame != frame
             if panel.frame.size != frame.size {
                 panel.setFrame(frame, display: false, animate: false)
-            } else if panel.frame.origin != frame.origin {
-                panel.setFrameOrigin(frame.origin)
+                if panel.isVisible { CATransaction.flush() }
+            } else {
+                WindowMotion.movePanel(panel, to: frame.origin)
             }
             if view.string !== string {
                 view.string = string
@@ -77,8 +77,6 @@ final class SizeOverlay {
                 panel.orderFrontRegardless()
                 lastWindow = window.id
             }
-            // Commit this panel's move before the next WindowServer sample.
-            if moving { CATransaction.flush() }
             return true
         }
         hide()

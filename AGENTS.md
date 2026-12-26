@@ -2,17 +2,22 @@
 
 Пользователь общается на русском. Работайте в корне текущего Git-репозитория, рядом с этим файлом. Здесь находятся `Sources/`, `Tests/`, `Resources/`, `./test.sh` и `./build.sh`.
 
-Состояние на **26 декабря 2026 года, 14:41 МСК**. Пути `outputs/` и `work/` в журнале и примерах публикации относятся к прежней рабочей папке `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В ней исходники лежали в `outputs/Finer-Source`, а клон для GitHub — в `work/github/Finer`.
+**Правило для каждой сессии.** Если во время работы или отладки выяснилась особенность, важная для дальнейшей разработки, до завершения сессии обновите соответствующий раздел `AGENTS.md`. Запишите условия и симптомы, причину (если она подтверждена), что сработало, какие ограничения остались и как воспроизвести или проверить результат. Отделяйте наблюдения от гипотез. Исправляйте устаревшие указания, сохраняйте это правило и не включайте секреты и личные данные в публичный журнал. При выпуске версии внесите технические заметки до упаковки исходников.
+
+Состояние на **26 декабря 2026 года**. Пути `outputs/` и `work/` в старых записях журнала относятся к прежней рабочей папке `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В ней исходники лежали в `outputs/Finer-Source`, а клон для GitHub — в `work/github/Finer`.
 
 ## С чего продолжить
 
-**Finer 1.2.0, сборка 9, установлен и запущен из `/Applications/Finer.app`, исходники и релиз опубликованы на GitHub: https://github.com/gmananton/Finer.** Для сборки 1.2.0 заново выданы «Универсальный доступ» (в macOS 27 — «Управление устройством и доступ к данным») и «Запись экрана и системного звука»; права проверены. В 1.2.0 интерфейс переведён на 8 языков (русский, английский, немецкий, французский, испанский, португальский, японский, упрощённый китайский), добавлен выбор языка в меню Finer, переключение интерфейса на лету и распознавание подписей кнопок Finder на этих языках. README, описание репозитория, релизные заметки и скриншоты — на английском. Код переключателя и кэша превью по сравнению с 1.1.1 не менялся; Esc из 1.1.2 сохранён. Переустанавливать программу для продолжения не требуется.
+**Finer 1.2.1, сборка 10.** Строка пути точнее следует за окном Finder. Пользователь выбрал постоянную видимость поля при перетаскивании и принял небольшое остаточное отставание на резких движениях. Подробности и проверки приведены в разделе [Движение окна Finder](#движение-окна-finder).
+
+На этом Mac перед выпуском установлена вторая тестовая сборка из `build/Finer-path-fix-2.zip` с прежним номером 1.2.0 / 9. Проверены подпись, запуск arm64 из `/Applications/Finer.app` и положение строки пути в Finder. Подсказка об универсальном доступе отложена. Сведения о разрешениях для исходного релиза 1.2.0 ниже относятся к другой подписи.
 
 | Что искать | Где находится |
 | --- | --- |
 | Актуальный проект для правок | [Корень репозитория](./) |
 | Инструкция пользователя, сочетания клавиш и восстановление доступа | [README.md](README.md) |
-| Проверенный выпуск 1.2.0 с приложением и исходниками | [outputs/Finer-1.2.0.zip](outputs/Finer-1.2.0.zip) |
+| Приложение с исходниками 1.2.1 | [Finer-1.2.1.zip](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip) и [SHA-256](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip.sha256) |
+| Релиз 1.2.1 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.2.1 |
 | Публичный репозиторий на GitHub | https://github.com/gmananton/Finer (ветка `main`) |
 | Прежний клон для публикации | `work/github/Finer` |
 | Релиз 1.2.0 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.2.0 |
@@ -31,8 +36,8 @@ SHA-256 архива 1.1.2 — `173bf13d26e347b3f496d66bf13cc65dc4dc430cf7dac9f6
 
 ## GitHub
 
-- Публичный репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. В корне — исходники Finer 1.2.0, англоязычный `README.md`, `AGENTS.md` и `docs/screenshots/`.
-- Релиз [v1.2.0](https://github.com/gmananton/Finer/releases/tag/v1.2.0) содержит `Finer-1.2.0.zip` и `Finer-1.2.0.zip.sha256`. Предыдущий релиз [v1.1.2](https://github.com/gmananton/Finer/releases/tag/v1.1.2) остаётся доступным.
+- Публичный репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. В корне — исходники Finer 1.2.1, англоязычный `README.md`, `AGENTS.md` и `docs/screenshots/`.
+- В [v1.2.1](https://github.com/gmananton/Finer/releases/tag/v1.2.1) входят `Finer-1.2.1.zip` и `Finer-1.2.1.zip.sha256`. Локально архивы лежат в `build/`. Предыдущие релизы [v1.2.0](https://github.com/gmananton/Finer/releases/tag/v1.2.0) и [v1.1.2](https://github.com/gmananton/Finer/releases/tag/v1.1.2) остаются доступными.
 - Описание репозитория и релизные заметки переведены на английский; у репозитория обновлены topics (включая языки/локализацию). В описании перечислены поддерживаемые языки интерфейса.
 - Скриншоты в `docs/screenshots/` теперь англоязычные: `finder.png` (Project North, путь в режиме редактирования и `Total size: 3.69 MB`), `switcher.png` (переключатель на 8 тестовых окнах), `conflict.png` (английский диалог Finder с кнопками Keep Both / Skip / Stop / Replace). На всех — только тестовые данные; боковая панель Finder скрыта. Для Finder-кадров использован настоящий Finder с временным английским языком и локалью для процесса Finder; для переключателя — реальный `SwitcherPanel` и тестовые окна с нарисованными превью.
 - Ветка `main` защищена активным ruleset `Protect main` (ID 30558496): для всех, кроме владельца, требуется PR (0 обязательных согласований), force-push и удаление ветки запрещены; `gmananton` (user id 1826200) добавлен в bypass-список с режимом `always`. Остальные участники, включая будущих с правом записи, должны работать через PR; публичные участники — через fork/PR. В репозитории нет ветки `master`: защищена фактическая ветка по умолчанию `main`.
@@ -50,6 +55,7 @@ SHA-256 архива 1.1.2 — `173bf13d26e347b3f496d66bf13cc65dc4dc430cf7dac9f6
 8. **1.1.1.** Пользователь заметил, что при каждом ⌘Tab плитки сначала показывают старые/пустые места и лишь затем превью: панель очищала изображения и заново снимала окна. Превью теперь хранятся в памяти между открытиями, прогреваются сразу после запуска и обновляются в фоне; при показе панели уже закэшированные плитки не меняются. Затронуты `Switcher.swift` и `SwitchCapture.swift`, версия поднята до 1.1.1 / 7.
 9. **1.1.2.** Пользователь попросил отменять копирование по Esc в диалоге совпадения имён. В `ConflictDialog.inspect` теперь сохраняется штатная кнопка «Остановить», а новый `cancelCopy` нажимает её через AX только после повторной проверки того же вопроса. Добавлен `ConflictEscape.swift`: session-level tap, который существует только пока показан распознанный конфликт и поглощает обычный Esc. Настоящий конфликт Finder проверен: Esc снимает диалог, копирование отменяется, overlay Finer скрывается. Версия 1.1.2 / 8.
 10. **1.2.0.** Пользователь попросил локализовать Finer на английский, немецкий, французский, испанский, португальский, японский и китайский, добавить переключение языков и сделать скриншоты на английском; инструкции по публикации — в этот md. Добавлены `Localization.swift` (8 языков, 85 строк), меню Language/Язык с вариантом System и мгновенным переключением, локализация меню, помощи, алертов, строки пути, размеров, переключателя и подсказок, локализованные форматы размера и системных диалогов. `Conflict.swift` теперь распознаёт подписи Finder на всех поддерживаемых языках и берёт подписи кнопок из языка Finder. Английские скриншоты и README; версия 1.2.0 / 9.
+11. **1.2.1.** Сократили задержку строки пути при перемещении окна. Добавили `WindowMotion.swift` и расширили тесты движения. В репозитории переименовали `CONTEXT.md` в `AGENTS.md` и обновили `Resources/IconPreview.png` для README. Версия 1.2.1 / 10.
 
 ## Что видит пользователь
 
@@ -90,6 +96,16 @@ Finder меняет действие одной кнопки при нажати
 - Панель не активирует Finer и не забирает клавиатурный фокус. Клик вне панели отменяет переключение. Панель открывается на экране текущего (переднего) окна, а если его не удалось определить — на экране под курсором.
 - Для переключения нужен «Универсальный доступ» (macOS 27: «Управление устройством и доступ к данным»). Для превью нужно «Запись экрана и системного звука». Без записи экрана переключатель работает, показывает значки приложений и строку-подсказку внизу панели. Снимки прогреваются заранее и хранятся в памяти, поэтому панель открывается с готовыми превью; после переключения и при получении окном фокуса они обновляются в фоне.
 - Пока курсор в защищённом поле ввода пароля (Secure Input), macOS не доставляет события нажатия нашему tap; тогда работает штатный ⌘Tab. Это ограничение платформы, а не сбой Finer.
+
+## Движение окна Finder
+
+- **Что воспроизводить.** Откройте Finder с видимой штатной строкой пути и включите встроенное поле Finer. Быстро двигайте окно за заголовок и меняйте направление. Если панель запаздывает, с одного края видна штатная строка, с другого поле выступает за границу окна. Скрывать поле на время движения пользователь не хочет.
+- **Ограничение.** Finder и `PathPanel` принадлежат разным процессам. В Finer нет объекта `NSWindow` окна Finder для `addChildWindow`. Уведомления WindowServer и `CATransaction.flush()` сами по себе не обеспечили совместный вывод в одном кадре. При резком развороте краткий сдвиг возможен и в 1.2.1.
+- **Один источник перемещения.** При нажатии на заголовок `App` подготавливает слежение до первого рывка. Пока встроенная панель видима и её размеры и отступы постоянны, только очередь `WindowMotion.Drag` сдвигает её через `SLSMoveWindow`. Очередь читает свежие границы окна Finder через `SLSGetWindowBounds`. Не ставьте в очередь старые координаты из AX или AppKit. Запоздалое обновление может вернуть поле назад. Объекты AppKit используйте только на главном потоке.
+- **Координаты и завершение.** Для WindowServer отсчёт идёт от верхнего левого угла, поэтому отступ по Y равен `window.maxY - target.maxY` в координатах AppKit. Во время движения `NSWindow.frame` может расходиться с фактическим положением панели. При отпускании кнопки, смене окна, редактировании или изменении размеров остановите очередь синхронно и заново согласуйте положение с AppKit. Сохраните принудительное перемещение в `PathPanel.place`, даже если AppKit уже показывает нужные координаты. После отпускания `WindowFollower` ещё около 90 мс отслеживает системное выравнивание окна.
+- **Нагрузка и совместимость.** Интервал быстрого таймера — 0,5 мс, после 45 мс без движения он засыпает. Не включайте постоянный опрос в простое или при выделении файлов. Функции SkyLight приватные и могут измениться. Сохраняйте загрузку через `dlsym` и резервный путь через события мыши, таймер 120 Гц, Quartz и AppKit. У подписчиков уведомлений общий список окон на соединение. Подписка панели диалога не должна затирать подписку строки пути.
+- **Проверка.** Запустите `./test.sh --ui`. В `Tests/Motion.swift` проверяются 60 сдвигов, развороты, изменение ширины, видимость поля, отпускание кнопки и отключение слежения. Сверяйте реальные границы и видимость через `CGWindowListCopyWindowInfo`. На macOS 27.2.1 отдельно проверены работа без функций SkyLight и 60 перемещений окна Finder через Accessibility. Тестовая панель получила все 60 обновлений даже без опроса мыши.
+- **Как читать замеры.** В трёх парных испытаниях с двумя процессами и шагом 40 пунктов горизонтальное расхождение больше 8 пунктов наблюдалось в 434 из 5981 замера для варианта с одними уведомлениями и в 78 из 6367 для варианта с отдельной очередью. Замеры координат не показывают, сколько кадров увидел пользователь.
 
 ## Локализация (важно для правок)
 
@@ -162,12 +178,14 @@ Finder меняет действие одной кнопки при нажати
   3. Снова открыть тот же пункт меню Finer → «Открыть настройки»; macOS покажет системный запрос AX. В окне запроса нажать «Открыть Системные настройки» и включить Finer в списке.
   4. Для экрана: закрыть и снова открыть Finer после удаления старой записи; он сам вызовет `CGRequestScreenCaptureAccess` (при необходимости удалить ключ `screenAccessBuild` в `defaults` или пользоваться пунктом меню «Нет доступа к превью окон…»). В запросе нажать «Открыть Системные настройки», включить Finer, согласиться на перезапуск Finer (кнопка «Позже» допустима, затем вручную завершить и открыть заново).
 - В 1.2.0 сработал более простой сброс без ручного удаления строк: выйти из Finer, выполнить `tccutil reset Accessibility local.findelier.mac` и `tccutil reset ScreenCapture local.findelier.mac`. После запуска новой сборки Finer показал свой алерт; «Открыть настройки» открыл раздел, системный запрос AX — кнопку «Открыть Системные настройки», после чего галочка Finer включилась через `work/switch/probes`/`/tmp/finer-probe/settingsaccess`. Для экрана удалили `screenAccessBuild` из `defaults`, перезапустили Finer, включили Finer в «Запись экрана и системного звука» (/tmp/finer-probe/finer_check --open --press) и перезапустили Finer ещё раз. Права в TCC: AX=2, ScreenCapture=2.
-- Сейчас в TCC для `local.findelier.mac` стоят `kTCCServiceAccessibility = 2` и `kTCCServiceScreenCapture = 2` с cdhash установленной 1.2.0. В текущем домене настроек `showPath/showSize/showChoices/showSwitcher = 1`, `askedAX = 1`; `conflictAccessBuild` и `screenAccessBuild` — строка текущей сборки `9-…` (`9-1798284010.8728042`). Ключ `language` для финального состояния убран, чтобы язык следовал системе.
+- После установки исходного релиза 1.2.0 в TCC для `local.findelier.mac` стоят `kTCCServiceAccessibility = 2` и `kTCCServiceScreenCapture = 2` с cdhash установленной 1.2.0. В текущем домене настроек `showPath/showSize/showChoices/showSwitcher = 1`, `askedAX = 1`; `conflictAccessBuild` и `screenAccessBuild` — строка текущей сборки `9-…` (`9-1798284010.8728042`). Ключ `language` для финального состояния убран, чтобы язык следовал системе.
 - Если галочка есть, а кнопок/переключателя нет, сначала проверить: есть ли Accessibility у **текущего** бинарника (в меню — прочерк), не открыт ли системный запрос, не пауза ли Finer. Утилиты в `work/switch/probes` могут читать/нажимать AX-элементы, но читать исходники перед повторным использованием: они меняют TCC и рассчитаны на конкретные русские подписи.
 
 ## Что проверено
 
-**Автотесты.** Финальный `./test.sh --ui` (на исходниках 1.2.0) прошёл полностью:
+**Автотесты 1.2.1.** На macOS 27.2.1 прошли `./test.sh` и `./test.sh --ui`. В тесте движения получены 60 из 60 обновлений и 58 совпадений границ в 58 выборках WindowServer. После отключения слежения панель осталась на месте. Проверка AX в тестовом приложении не подтверждает разрешения установленного Finer.
+
+**Проверки 1.2.0.** Финальный `./test.sh --ui` прошёл полностью:
 - пути, `Layout`, 1106 комбинаций окна и боковой панели;
 - `main.swift`: 861 проверка размера, выделения, настроек, доступов, конфликтов, полноты локализации, форматов размера и подписей Finder на всех языках; добавлены 4-битные проверки галочек, `accessPrompt`, `shouldRequestScreenAccess`;
 - новые `Tests/Switch.swift`: 56 174 проверки порядка MRU, выбора, раскладки, страниц, центрирования и кэша окон (включая проверки для 1…80 окон);
@@ -211,57 +229,33 @@ lipo -archs "$stage/Finer.app/Contents/MacOS/Finer"
 
 ## Публикация на GitHub (инструкция)
 
-Ниже — порядок выпуска очередной версии. Пример с версией `1.2.0`; для следующей версии замените её везде. Репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. Токен GitHub не записывать в файлы репозитория, в URL remote или в `.git/config`; использовать локальную переменную `GH_TOKEN` и временный `GIT_ASKPASS`, который удаляется после пуша.
+Работайте в текущем клоне [gmananton/Finer](https://github.com/gmananton/Finer) на ветке `main`. Проверяйте адрес `origin` и отсутствие одноимённого тега и релиза, включая черновики. На этом Mac Git использует `osxkeychain`. Для GitHub API передавайте авторизацию в памяти, не выводите секреты в журнал и не записывайте их в файлы, аргументы команд или URL.
 
-1. **Подготовка.** Обновить `CFBundleShortVersionString` и `CFBundleVersion` в `Info.plist`; перевести/дописать README, скриншоты и этот `AGENTS.md`; для нового языка добавить `.lproj/InfoPlist.strings` и язык в `AppLanguage` и `CFBundleLocalizations`. Прогнать `./test.sh` и `./test.sh --ui`.
-2. **Сборка.** Собрать в отдельную временную папку, проверить подпись и оба среза:
+1. **Подготовка.** Обновите `CFBundleShortVersionString` и `CFBundleVersion` в `Info.plist`, README, этот журнал и при изменениях интерфейса скриншоты. Для нового языка добавьте `.lproj/InfoPlist.strings` и язык в `AppLanguage` и `CFBundleLocalizations`. Выполните оба прогона тестов и сборку в `$stage` по инструкции выше.
+2. **Исходники.** Проверьте `git status`, включите в коммит все необходимые новые файлы, проверьте `git diff --cached --check`. После коммита соберите исходники из Git, чтобы архив точно соответствовал версии и в него не попали локальные файлы. Сборка приложения должна соответствовать этому же коммиту.
+3. **Архив и проверка.** Сохраните ZIP и контрольную сумму в игнорируемом Git каталоге `build/`. В файле суммы указывайте только имя ZIP, чтобы проверка работала в каталоге загрузок пользователя.
    ```bash
-   stage="$(mktemp -d "${TMPDIR:-/tmp}/Finer-release.XXXXXX")"
-   cd outputs/Finer-Source
-   ./build.sh "$stage"
-   codesign --verify --deep --strict --verbose=2 "$stage/Finer.app"
-   lipo -archs "$stage/Finer.app/Contents/MacOS/Finer"
-   ```
-3. **Архив релиза.** Внутри должен быть `Finer-1.2.0/Finer.app` и `Finer-1.2.0/Finer-Source` (исходники без `build/`, `.git/` и `.DS_Store`). Затем удалить временные копии и проверить распаковку:
-   ```bash
+   version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+   name="Finer-$version"
    rel="$(mktemp -d "${TMPDIR:-/tmp}/Finer-publish.XXXXXX")"
-   mkdir -p "$rel/Finer-1.2.0"
-   ditto "$stage/Finer.app" "$rel/Finer-1.2.0/Finer.app"
-   ditto outputs/Finer-Source "$rel/Finer-1.2.0/Finer-Source"
-   rm -rf "$rel/Finer-1.2.0/Finer-Source/build" "$rel/Finer-1.2.0/Finer-Source/.git"
-   find "$rel" -name .DS_Store -delete
-   ditto -c -k --sequesterRsrc --keepParent "$rel/Finer-1.2.0" outputs/Finer-1.2.0.zip
-   shasum -a 256 outputs/Finer-1.2.0.zip > outputs/Finer-1.2.0.zip.sha256
-   unzip -t outputs/Finer-1.2.0.zip
+   mkdir -p build "$rel/$name"
+   git archive --format=tar --prefix="$name/Finer-Source/" HEAD | tar -xf - -C "$rel"
+   ditto "$stage/Finer.app" "$rel/$name/Finer.app"
+   ditto -c -k --sequesterRsrc --keepParent "$rel/$name" "build/$name.zip"
+   (cd build && shasum -a 256 "$name.zip" > "$name.zip.sha256" && shasum -a 256 -c "$name.zip.sha256")
+   unzip -tq "build/$name.zip"
+   ditto -x -k "build/$name.zip" "$rel/check"
+   codesign --verify --deep --strict --verbose=2 "$rel/check/$name/Finer.app"
+   lipo -archs "$rel/check/$name/Finer.app/Contents/MacOS/Finer"
    ```
-4. **Исходники в Git.** Использовать рабочий клон `work/github/Finer`, синхронизировать его с `outputs/Finer-Source` (кроме `build/` и `.git/`), проверить diff, закоммитить и поставить аннотированный тег:
+4. **Тег и отправка.** Сверьте распакованные файлы с коммитом и сборкой. Создайте аннотированный тег и отправьте ветку и тег вместе. Не меняйте уже опубликованные теги.
    ```bash
-   cd work/github/Finer
-   git status
-   git add -A
-   git commit -m "Finer 1.2.0: локализация и ..."
-   git tag -a v1.2.0 -m "Finer 1.2.0"
-   GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/path/to/askpass git -c credential.helper= push origin main
-   GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/path/to/askpass git -c credential.helper= push origin v1.2.0
-   rm -f /path/to/askpass
+   git tag -a "v$version" -m "Finer $version" HEAD
+   GIT_TERMINAL_PROMPT=0 git push --atomic origin main "refs/tags/v$version"
    ```
-   Askpass-файл не содержит токен, а читает его из локального хранилища. `git remote -v` должен показывать только `https://github.com/gmananton/Finer.git`.
-5. **GitHub Release.** Создать релиз с тегом `v1.2.0`, английскими заметками (список изменений, языки, установка, SHA-256) и прикрепить архив и `.sha256`:
-   ```bash
-   BODY='{"tag_name":"v1.2.0","target_commitish":"main","name":"Finer 1.2.0","body":"...","draft":false,"prerelease":false,"make_latest":"true"}'
-   curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
-     -H 'Content-Type: application/json' -d "$BODY" \
-     https://api.github.com/repos/gmananton/Finer/releases
-   # из ответа взять id релиза; загрузить ассеты:
-   curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/zip' \
-     --data-binary @outputs/Finer-1.2.0.zip \
-     "https://uploads.github.com/repos/gmananton/Finer/releases/$ID/assets?name=Finer-1.2.0.zip"
-   curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: text/plain' \
-     --data-binary @outputs/Finer-1.2.0.zip.sha256 \
-     "https://uploads.github.com/repos/gmananton/Finer/releases/$ID/assets?name=Finer-1.2.0.zip.sha256"
-   ```
+5. **GitHub Release.** Создайте черновик через `POST /repos/gmananton/Finer/releases` с тегом версии, английскими заметками (изменения, ограничения, языки, установка и SHA-256), `draft: true`, `prerelease: false`. Загрузите ZIP и файл `.zip.sha256` через `uploads.github.com/repos/gmananton/Finer/releases/{id}/assets?name={filename}`. Сверьте имена и SHA-256 обоих вложений с полями `digest` на GitHub. Опубликуйте проверенный черновик через `PATCH /repos/gmananton/Finer/releases/{id}` с `draft: false` и `make_latest: "true"`.
 6. **Метаданные репозитория.** Через `PATCH /repos/gmananton/Finer` обновить англоязычное описание (`description`), homepage и при необходимости `PUT /repos/gmananton/Finer/topics` (добавлять языки/локализацию). Старые релизы можно оставлять как есть; если требуется единый английский фасад, перевести и их заметки через `PATCH /repos/gmananton/Finer/releases/<id>`.
-7. **Проверка после публикации.** Открыть страницу репозитория и `releases/latest`; проверить, что README и все картинки загружаются (HTTP 200), тег указывает на нужный коммит, скачанный ассет совпадает по SHA-256. Обновить в `AGENTS.md` и `README.md` версию/ссылку и закоммитить, если это не было сделано до релиза.
+7. **Проверка после публикации.** Открыть страницу репозитория и `releases/latest`; проверить, что README и все картинки загружаются (HTTP 200), тег указывает на нужный коммит, скачанный ассет совпадает по SHA-256. Записать SHA-256 архива и результат проверки в `AGENTS.md` отдельным коммитом после выпуска. В исходники внутри самого архива его итоговая сумма не входит.
 8. **Скриншоты.** Для англоязычного репозитория снимать на английском Finder и английском Finer. На этой машине проверенный способ: скрыть боковую панель Finder (⌃⌘S), временно задать Finder `AppleLanguages = en-US` и `AppleLocale = en_US` (`defaults write com.apple.finder ...`, затем `killall Finder`), а язык Finer переключить в меню на English. Снимать через Terminal (у него есть Screen Recording): `open -g -a Terminal script.command`, свернуть окно Terminal, `screencapture -x -R x,y,w,h`. Использовать только тестовые файлы из `work/screenshots/demo-data-en` (или временной копии), не показывать личную боковую панель и личные окна. После съёмки удалить тестовые окна/файлы, вернуть `language` Finer, `AppleLanguages`/`AppleLocale` Finder и видимость боковой панели в исходное состояние. Генератор переключателя — `work/screenshots/SwitcherWallpaperDemo.swift`; вспомогательные утилиты — `SelectFinderIcons.swift`, `TerminalMinimize.swift`, `RaiseFinder.swift`, `CopyConflictDemo.swift`.
 9. **После замены приложения.** Завершить старый Finer, заменить `/Applications/Finer.app`, выдать разрешения заново (см. раздел о TCC); проверить версию, подпись, галочки в меню и что в Spotlight остался один экземпляр.
 
@@ -277,7 +271,7 @@ plutil -extract CFBundleVersion raw /Applications/Finer.app/Contents/Info.plist
 codesign --verify --deep --strict --verbose=2 /Applications/Finer.app
 ```
 
-На момент передачи нет незавершённой установки или ожидающего запроса доступа. Finer 1.2.0 (pid может меняться) запущен на русском языке (ключ `language` удалён, выбран System); окно «Системные настройки» оставлено на разделе «Управление устройством и доступ к данным». Язык и локаль Finder возвращены к исходному русскому состоянию, боковая панель снова показана, тестовые окна закрыты, `/Users/Shared/FinerDemo` удалён; английский набор сохранён в `work/screenshots/demo-data-en`. Для следующей задачи начать с актуальных исходников и нового сообщения пользователя.
+На момент передачи исходной 1.2.0 нет незавершённой установки или ожидающего запроса доступа. Finer 1.2.0 (pid может меняться) запущен на русском языке (ключ `language` удалён, выбран System); окно «Системные настройки» оставлено на разделе «Управление устройством и доступ к данным». Язык и локаль Finder возвращены к исходному русскому состоянию, боковая панель снова показана, тестовые окна закрыты, `/Users/Shared/FinerDemo` удалён; английский набор сохранён в `work/screenshots/demo-data-en`. Для следующей задачи начать с актуальных исходников и нового сообщения пользователя.
 
 ## Карта проекта
 
@@ -287,6 +281,7 @@ codesign --verify --deep --strict --verbose=2 /Applications/Finer.app
 | --- | --- |
 | `Sources/main.swift`, `App.swift`, `Preferences.swift` | Запуск, меню, разрешения, активное окно и настройки. Ключи `showPath`, `showSize`, `showChoices`, `showSwitcher` по умолчанию включены. В `App.swift` — пункты меню и переключателя, `requestAccessPermissionIfNeeded`/`requestScreenPermissionIfNeeded`, `applySwitcherState`, сон/пробуждение, `chooseLanguage`/`preferredLanguage`, `FinderFeedback`. Положение строки пути хранится в `placementV3`, язык — в `language` (нет ключа = System). |
 | `Sources/Finder.swift`, `Movement.swift`, `Layout.swift` | Apple Events, идентификаторы вкладок и окон, преобразование координат Quartz и AppKit, слежение за движением и расчёт положения. |
+| `Sources/WindowMotion.swift` | Уведомления SkyLight о движении и изменении размера. Во время перетаскивания `Drag` считывает `SLSGetWindowBounds` и вызывает `SLSMoveWindow` только для своей панели. Быстрый таймер приостанавливается через 45 мс покоя. Перед возвратом в AppKit очередь завершает последний сдвиг. Приватные функции загружаются через `dlsym`. Без них работают события мыши, таймер и AppKit. |
 | `Sources/Localization.swift` | `AppLanguage`, 85 ключей `LocalizationKey`, таблицы на 8 языков, `L10n.t`/`L10n.format`, выбор системного языка, `L10n.stored(in:)`. |
 | `Sources/Bar.swift`, `Path.swift`, `Shortcut.swift` | Поле адреса, проверка и нормализация пути, сочетание ⌥D. |
 | `Sources/SelectionReader.swift`, `Resources/Selection.applescript`, `Sources/Measurement.swift`, `SizeController.swift`, `Overlay.swift` | Чтение выделения, подсчёт, отмена и отображение суммы; локализованные единицы и формат чисел, `languageChanged()`. |
@@ -299,7 +294,7 @@ codesign --verify --deep --strict --verbose=2 /Applications/Finer.app
 | `Sources/Switcher.swift` | `SwitcherTap` (HID event tap) и `Switcher` (сессия, MRU, инвентарь, автоповтор, кэш и фоновый прогрев превью, активация, пауза, служебные таймеры). |
 | `Tests/Paths.swift`, `main.swift`, `Panel.swift`, `Motion.swift`, `Interface.swift` | Тесты; `main.swift` включает полноту переводов, форматы размера, подписи Finder на всех языках, `Interface.swift` — меню языка и переключение русского/английского. В `test.sh` во все цели добавлен `Localization.swift`, а также новые цели переключателя. |
 | `Tests/Switch.swift`, `SwitchView.swift` | Чистые проверки переключателя и AppKit-проверка панели. |
-| `README.md`, `Info.plist`, `build.sh`, `test.sh`, `AGENTS.md`, `docs/screenshots/` | Документация и версия 1.2.0 / 9; `README.md` и три англоязычных скриншота; `Info.plist` с `CFBundleLocalizations`; `build.sh` копирует `Resources/*.lproj`; `test.sh` — цели с Localization. `AGENTS.md` — публичный журнал и инструкция по публикации. |
+| `README.md`, `Info.plist`, `build.sh`, `test.sh`, `AGENTS.md`, `docs/screenshots/` | Документация и версия 1.2.1 / 10; `README.md` и три англоязычных скриншота; `Info.plist` с `CFBundleLocalizations`; `build.sh` копирует `Resources/*.lproj`; `test.sh` — цели с Localization. `AGENTS.md` — публичный журнал и инструкция по публикации. |
 | `work/switch/probes/README.md` | Описание диагностических утилит, которыми проверялись tap, TCC, меню, полноэкранные Space и превью. |
 | `work/choices/EscapeDialog.swift`, `work/choices/lab` | Проверка Esc на реальном диалоге: активация Finder, отправка Esc и чтение кнопок диалога; `lab` создаёт тестовую папку и вызывает копирование перетаскиванием. Временные каталоги после проверки удалены. |
 | `Resources/<lang>.lproj/InfoPlist.strings` | Локализованные системные описания доступа (папки и Apple Events) для en, ru, de, fr, es, pt, ja, zh-Hans. |

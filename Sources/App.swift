@@ -96,10 +96,16 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.onSubmit = { [weak self] value in self?.open(value) }
         panel.onCancel = { [weak self] in self?.cancel() }
         follower.onBegin = { [weak self] mouse in
-            // Finder only reports the new sidebar width after releasing its divider.
             guard let self, let rect = self.frame?.rect, let chrome = self.chrome,
-                  chrome.sidebar > 0, rect.contains(mouse),
-                  abs(mouse.x - rect.minX - chrome.sidebar) <= 6 else { return }
+                  rect.contains(mouse) else { return }
+            // Arm the path panel on title-bar press, before the first large
+            // displacement. Do not start a fast poll for clicks in the file list.
+            if self.features.path, self.isInline, mouse.y >= rect.maxY - 44 {
+                self.positionPath(in: rect, chrome: chrome)
+                return
+            }
+            // Finder only reports the new sidebar width after releasing its divider.
+            guard chrome.sidebar > 0, abs(mouse.x - rect.minX - chrome.sidebar) <= 6 else { return }
             self.movingDivider = true
             if self.features.size { self.sizes.stop() }
             self.revealFinderIfNeeded()
@@ -109,6 +115,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self.frame = current
             self.position()
         }
+        follower.onRelease = { [weak self] in self?.panel.finishDrag() }
         follower.onEnd = { [weak self] in
             self?.lastRead = 0
             self?.tick()
@@ -432,12 +439,18 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func position() {
         guard let rect = frame?.rect, let chrome else { return }
+        // Move the editor before measuring or redrawing the selection label.
+        if features.path { positionPath(in: rect, chrome: chrome) }
         if features.size, !movingDivider, let target = sizeWindow { sizes.move(to: target) }
-        guard features.path else { return }
+    }
+
+    private func positionPath(in rect: CGRect, chrome: FinderChrome) {
         if let target = Layout.inline(window: rect, chrome: chrome, modern: modern, edge: edge) {
             isInline = true
             panel.messageAbove = edge == .pathBar
-            panel.place(target, inline: true)
+            let host = follower.isDragging && !movingDivider && !focusRequested
+                ? frame.map { (number: $0.number, rect: $0.rect) } : nil
+            panel.place(target, inline: true, dragging: host)
             return
         }
         isInline = false

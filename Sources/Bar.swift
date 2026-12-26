@@ -75,6 +75,8 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
     private let icon = NSImageView()
     private let background = Backdrop()
     private var compact = false
+    private var drag: WindowMotion.Drag?
+    private var dragTarget: CGRect?
     private let pasteboard: NSPasteboard
     private var original: String?
     private var message: NSPanel?
@@ -154,19 +156,37 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
         updateStyle()
     }
 
-    func place(_ rect: CGRect, inline: Bool) {
-        if compact == inline && frame.size == rect.size {
-            if frame.origin != rect.origin {
-                setFrameOrigin(rect.origin)
-                // Submit the move now, without waiting for another AppKit drawing cycle.
-                if isVisible { CATransaction.flush() }
+    func place(_ rect: CGRect, inline: Bool, dragging host: (number: Int32, rect: CGRect)? = nil) {
+        if let host, inline, compact, isVisible, !editing, message == nil,
+           alphaValue > 0, frame.size == rect.size {
+            if drag == nil {
+                drag = WindowMotion.Drag(number: host.number, window: host.rect, panel: self, target: rect)
             }
+            if drag?.follow(number: host.number, window: host.rect, panel: self, target: rect) == true {
+                dragTarget = rect
+                return
+            }
+        }
+        let finishing = drag != nil
+        stopDrag()
+        if compact == inline && frame.size == rect.size {
+            WindowMotion.movePanel(self, to: rect.origin, force: finishing)
             return
         }
         compact = inline
         setFrame(rect, display: false, animate: false)
         configureControls()
         updateStyle()
+    }
+
+    private func stopDrag() {
+        drag?.stop()
+        drag = nil
+        dragTarget = nil
+    }
+
+    func finishDrag() {
+        if let dragTarget { place(dragTarget, inline: true) }
     }
 
     private func configureControls() {
@@ -230,6 +250,7 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
     }
 
     func focusAddress() {
+        finishDrag()
         makeKeyAndOrderFront(nil)
         makeFirstResponder(address)
         address.selectText(nil)
@@ -238,6 +259,7 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
     }
 
     func dismiss() {
+        finishDrag()
         closingEditor = true
         removeMessage()
         address.abortEditing()
