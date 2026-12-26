@@ -83,22 +83,25 @@ let suite = "Finer.Tests." + UUID().uuidString
 let storage = UserDefaults(suiteName: suite)!
 defer { storage.removePersistentDomain(forName: suite) }
 let features = Features(store: storage)
-check(features.path && features.size && features.conflicts && features.switcher,
+check(features.path && features.size && features.conflicts && features.switcher && features.deleteShortcuts,
       "all features enabled on first launch")
-for state in 0..<16 {
+for state in 0..<32 {
     features.path = state & 1 == 1
     features.size = state & 2 == 2
     features.conflicts = state & 4 == 4
     features.switcher = state & 8 == 8
+    features.deleteShortcuts = state & 16 == 16
     let restored = Features(store: UserDefaults(suiteName: suite)!)
     check(restored.path == (state & 1 == 1) && restored.size == (state & 2 == 2)
-          && restored.conflicts == (state & 4 == 4) && restored.switcher == (state & 8 == 8),
+          && restored.conflicts == (state & 4 == 4) && restored.switcher == (state & 8 == 8)
+          && restored.deleteShortcuts == (state & 16 == 16),
           "persistent independent checkboxes")
-    check(restored.any == (state & 7 != 0) && restored.everything == (state != 0),
+    check(restored.any == (state & 23 != 0) && restored.everything == (state != 0),
           "Finder features and all features")
     check(restored.needsAutomation == (state & 3 != 0), "automation gating")
-    check(restored.needsAccessibility == (state & 12 != 0), "accessibility gating")
+    check(restored.needsAccessibility == (state & 28 != 0), "accessibility gating")
 }
+features.deleteShortcuts = false
 storage.set(true, forKey: "askedAX")
 check(features.accessPrompt(trusted: false, build: "3.1") == .reconnect, "legacy grant does not suppress recovery")
 check(features.accessPrompt(trusted: false, build: "3.1") == .none, "no repeat after deferral")

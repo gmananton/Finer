@@ -123,10 +123,10 @@ final class TestTarget: NSObject {
         precondition(menu.items.last?.title == "Завершить Finer")
         print("OK • Finer menu name, tagline and template icon")
         let names = ["Строка пути", "Размер выделенных файлов", "Четыре кнопки при совпадении",
-                     "Переключение окон по ⌘Tab"]
-        var current = 15
+                     "Переключение окон по ⌘Tab", "Удаление по Delete и ⇧Delete"]
+        var current = 31
         // Gray code exercises one control at a time in every combination.
-        let sequence = [15, 14, 12, 13, 9, 8, 10, 11, 3, 2, 0, 1, 5, 4, 6, 7, 15]
+        let sequence = (0...32).map { 31 ^ (($0 % 32) ^ (($0 % 32) >> 1)) }
         let trusted = ConflictController.trusted
         let screenRecording = CGPreflightScreenCaptureAccess()
         for value in sequence {
@@ -141,7 +141,7 @@ final class TestTarget: NSObject {
             for (i, name) in names.enumerated() {
                 let entry = menu.item(withTitle: name)!
                 let enabled = value & (1 << i) != 0
-                let blocked = (i == 2 || i == 3) && enabled && !trusted
+                let blocked = i >= 2 && enabled && !trusted
                 let expected: NSControl.StateValue = blocked ? .mixed : (enabled ? .on : .off)
                 precondition(entry.isEnabled && entry.state == expected)
                 if i == 2 {
@@ -151,6 +151,10 @@ final class TestTarget: NSObject {
                     precondition((menu.item(withTitle: "Нет доступа к переключению окон…") != nil) == blocked)
                     let previewBlocked = enabled && trusted && !screenRecording
                     precondition((menu.item(withTitle: "Нет доступа к превью окон…") != nil) == previewBlocked)
+                }
+                if i == 4 {
+                    precondition((menu.item(withTitle: "Нет доступа к удалению по клавише…") != nil) == blocked)
+                    precondition(menu.item(withTitle: "Пункт «Создать» в Finder…")?.isEnabled == true)
                 }
             }
         }
@@ -167,6 +171,8 @@ final class TestTarget: NSObject {
         _ = app.perform(english.action!, with: english)
         app.menuNeedsUpdate(menu)
         precondition(menu.item(withTitle: "Path bar") != nil)
+        precondition(menu.item(withTitle: "Delete and ⇧Delete in Finder") != nil)
+        precondition(menu.item(withTitle: "Create menu in Finder…") != nil)
         precondition(menu.items.last?.title == "Quit Finer")
         precondition(store.string(forKey: "language") == "en")
         let englishMenu = menu.item(withTitle: "Language")!.submenu!
@@ -178,7 +184,7 @@ final class TestTarget: NSObject {
         precondition(menu.item(withTitle: "Строка пути") != nil)
         print("OK • Language menu switches all menu labels and the language preference")
         store.removePersistentDomain(forName: suite)
-        print("OK • Every combination of the four menu checkmarks")
+        print("OK • All 32 combinations of the five menu checkmarks")
         setup()
         checkPromptChange()
         if (CGSessionCopyCurrentDictionary() as? [String:Any])?["CGSSessionScreenIsLocked"] as? Bool == true {

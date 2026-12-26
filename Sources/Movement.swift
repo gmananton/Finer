@@ -10,6 +10,7 @@ final class WindowFollower {
     private var lastMouse: NSPoint?
     private var lastWindow: FinderFrame?
     private let isMouseDown: () -> Bool
+    private let mouseLocation: () -> NSPoint
     private var lastChange: TimeInterval = 0
     private var releasedAt: TimeInterval?
     var onBegin: ((NSPoint) -> Void)?
@@ -19,8 +20,10 @@ final class WindowFollower {
     var isTracking: Bool { timer != nil }
     var isDragging: Bool { isTracking && releasedAt == nil }
 
-    init(isMouseDown: @escaping () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 }) {
+    init(isMouseDown: @escaping () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 },
+         mouseLocation: @escaping () -> NSPoint = { NSEvent.mouseLocation }) {
         self.isMouseDown = isMouseDown
+        self.mouseLocation = mouseLocation
     }
 
     func attach(pid: pid_t, number: Int32) {
@@ -49,7 +52,7 @@ final class WindowFollower {
         }
         RunLoop.main.add(clock, forMode: .common)
         timer = clock
-        onBegin?(NSEvent.mouseLocation)
+        onBegin?(mouseLocation())
         sample()
     }
 
@@ -64,7 +67,7 @@ final class WindowFollower {
     private func sample() {
         guard timer != nil else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        let mouse = NSEvent.mouseLocation
+        let mouse = mouseLocation()
         let down = isMouseDown()
         let justReleased = !down && releasedAt == nil
         if down { releasedAt = nil }

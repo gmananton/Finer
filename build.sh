@@ -28,14 +28,27 @@ else
     plutil -remove CFBundleIconName "$app/Contents/Info.plist"
     printf 'Icon Composer недоступен. Используется Finer.icns.\n' >&2
 fi
+extension="$app/Contents/PlugIns/FinerCreate.appex"
+mkdir -p "$extension/Contents/MacOS"
+cp FinderExtension/Info.plist "$extension/Contents/"
+for key in CFBundleVersion CFBundleShortVersionString LSMinimumSystemVersion; do
+    plutil -insert "$key" -string "$(plutil -extract "$key" raw Info.plist)" "$extension/Contents/Info.plist"
+done
+plutil -lint "$extension/Contents/Info.plist"
 for arch in arm64 x86_64; do
+    xcrun swiftc -swift-version 5 -O -whole-module-optimization -target "$arch-apple-macosx13.0" \
+        -parse-as-library -application-extension -Xlinker -e -Xlinker _NSExtensionMain \
+        -module-name FinerCreate Sources/{Localization,CreateRequest}.swift FinderExtension/FinderSync.swift \
+        -o "$stage/extension-$arch"
     xcrun swiftc -swift-version 5 -O -whole-module-optimization -target "$arch-apple-macosx13.0" \
         -module-name Finer Sources/*.swift -o "$stage/$arch"
 done
+xcrun lipo -create "$stage/extension-arm64" "$stage/extension-x86_64" -output "$extension/Contents/MacOS/FinerCreate"
+codesign --force --sign - --options runtime --entitlements FinderExtension/Entitlements.plist "$extension"
 xcrun lipo -create "$stage/arm64" "$stage/x86_64" -output "$app/Contents/MacOS/Finer"
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - --options runtime --entitlements Entitlements.plist "$app"
 codesign --verify --strict "$app"
 ditto "$app" "$out/Finer.app"
-codesign --verify --strict --verbose=2 "$out/Finer.app"
+codesign --verify --deep --strict --verbose=2 "$out/Finer.app"
 printf 'Готово  %s/Finer.app\n' "$out"

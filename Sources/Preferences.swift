@@ -5,7 +5,7 @@ struct Features {
     init(store: UserDefaults = .standard) {
         self.store = store
         store.register(defaults: ["showPath": true, "showSize": true, "showChoices": true,
-                                  "showSwitcher": true])
+                                  "showSwitcher": true, "deleteShortcuts": true])
     }
     var path: Bool {
         get { store.bool(forKey: "showPath") }
@@ -23,19 +23,22 @@ struct Features {
         get { store.bool(forKey: "showSwitcher") }
         nonmutating set { store.set(newValue, forKey: "showSwitcher") }
     }
+    var deleteShortcuts: Bool {
+        get { store.bool(forKey: "deleteShortcuts") }
+        nonmutating set { store.set(newValue, forKey: "deleteShortcuts") }
+    }
     /// Finder features that start the Finder polling loop. The window switcher
     /// has its own lifecycle and must not keep that loop alive.
     var needsAutomation: Bool { path || size }
-    var needsAccessibility: Bool { conflicts || switcher }
-    var any: Bool { needsAutomation || conflicts }
+    var needsAccessibility: Bool { conflicts || switcher || deleteShortcuts }
+    var any: Bool { needsAutomation || conflicts || deleteShortcuts }
     var everything: Bool { any || switcher }
 
     // A previous prompt is not a permission grant. With local signing even a
     // rebuild of the same version can invalidate the previous approval.
     enum AccessPrompt: Equatable { case none, firstRun, reconnect }
 
-    /// One prompt per build covers both features that need Accessibility:
-    /// the extra conflict buttons and the window switcher.
+    /// One prompt per build covers all features that need Accessibility.
     func accessPrompt(trusted: Bool, build: String, explicit: Bool = false) -> AccessPrompt {
         guard needsAccessibility else { return .none }
         let last = store.string(forKey: "conflictAccessBuild")

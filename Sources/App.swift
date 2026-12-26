@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import FinderSync
 import ServiceManagement
 
 /// Finder connection state. The text is rendered from the current interface
@@ -39,6 +40,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let panel = PathPanel()
     private let follower = WindowFollower()
     private let shortcut = Shortcut()
+    private let deleteShortcut = DeleteShortcut()
+    private var creatingItem = false
     private lazy var status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var timer: Timer?
     private var frame: FinderFrame?
@@ -121,6 +124,12 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.tick()
         }
         shortcut.onPress = { [weak self] in self?.edit() }
+        deleteShortcut.canHandle = { [weak self] in
+            guard let self else { return false }
+            return self.finder != nil && self.features.deleteShortcuts && !self.suspended &&
+                !self.systemInactive && !self.conflicts.visible && !self.panel.editing &&
+                !self.focusRequested && !self.creatingItem && NSApp.modalWindow == nil
+        }
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
             center.addObserver(self, selector: #selector(contextChanged), name: name, object: nil)
@@ -135,10 +144,19 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if features.switcher { requestScreenPermissionIfNeeded() }
         applySwitcherState()
         if features.needsAutomation {
-            if features.conflicts { contextChanged() }
+            if features.conflicts || features.deleteShortcuts { contextChanged() }
             checkPermission()
         }
-        else if features.conflicts { contextChanged() }
+        else if features.any { contextChanged() }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard urls.count == 1, let request = CreateRequest(url: urls[0]), !creatingItem else { return }
+        creatingItem = true
+        DispatchQueue.main.async {
+            defer { self.creatingItem = false }
+            request.prompt()
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -186,7 +204,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func explainAccessibility() {
         guard features.needsAccessibility, !ConflictController.trusted else { return }
         let alert = NSAlert()
-        if features.switcher && features.conflicts {
+        if features.deleteShortcuts {
+            alert.messageText = L10n.t(.accessibilityTitleFiles)
+        } else if features.switcher && features.conflicts {
             alert.messageText = L10n.t(.accessibilityTitleBoth)
         } else if features.switcher {
             alert.messageText = L10n.t(.accessibilityTitleSwitcher)
@@ -270,6 +290,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func stop() {
         timer?.invalidate()
         timer = nil
+        deleteShortcut.stop()
         conflicts.stop()
         reset()
     }
@@ -296,7 +317,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func contextChanged() {
         stop()
-        guard !suspended, features.conflicts || (allowed && features.needsAutomation) else { return }
+        guard !suspended, !systemInactive,
+              features.conflicts || features.deleteShortcuts || (allowed && features.needsAutomation) else { return }
         guard finder != nil else {
             // During cold launch, the activation notification can precede
             // NSWorkspace's update of frontmostApplication.
@@ -337,6 +359,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             stop()
             return
         }
+        #if !FINER_TEST
+        if features.deleteShortcuts && ConflictController.trusted {
+            deleteShortcut.attach(to: app.processIdentifier)
+        } else { deleteShortcut.stop() }
+        #endif
         if features.conflicts { conflicts.poll(pid: app.processIdentifier) }
         guard allowed, features.needsAutomation, !conflicts.visible else {
             if frame != nil { reset() }
@@ -567,6 +594,18 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 access.image = NSImage(systemSymbolName: "photo.on.rectangle", accessibilityDescription: nil)
             }
         }
+        let deletion = item(L10n.t(.menuDelete), #selector(toggleDelete), checked: features.deleteShortcuts)
+        if features.deleteShortcuts && !ConflictController.trusted {
+            deletion.state = .mixed
+            item(L10n.t(.menuNoAccessDelete), #selector(explainAccessibility)).image =
+                NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
+        }
+        let creation = item(L10n.t(.manageCreate), #selector(manageCreate))
+        #if !FINER_TEST
+        creation.state = FIFinderSyncController.isExtensionEnabled ? .on : .off
+        #else
+        creation.state = .off
+        #endif
         if features.needsAutomation && !allowed {
             item(checking ? L10n.t(.feedbackConnecting) : L10n.t(.menuConnectFinder), #selector(checkPermission)).isEnabled = !checking
         }
@@ -684,6 +723,17 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         applySwitcherState()
     }
 
+    @objc private func toggleDelete() {
+        features.deleteShortcuts.toggle()
+        if features.deleteShortcuts { requestAccessPermissionIfNeeded(explicit: true) }
+        else { deleteShortcut.stop() }
+        updateMonitoring()
+    }
+
+    @objc private func manageCreate() {
+        FIFinderSyncController.showExtensionManagementInterface()
+    }
+
     @objc private func copyBytes() {
         guard features.size, let bytes = sizes.exactBytes else { return }
         NSPasteboard.general.clearContents()
@@ -741,7 +791,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             L10n.t(.helpPathTitle), L10n.t(.helpPathBody), "",
             L10n.t(.helpSizeTitle), L10n.t(.helpSizeBody), "",
             L10n.t(.helpConflictTitle), L10n.t(.helpConflictBody), "",
-            L10n.t(.helpSwitcherTitle), L10n.t(.helpSwitcherBody)
+            L10n.t(.helpSwitcherTitle), L10n.t(.helpSwitcherBody), "",
+            L10n.t(.menuDelete), L10n.t(.helpFiles)
         ].joined(separator: "\n")
         alert.addButton(withTitle: L10n.t(.gotIt))
         NSApp.activate(ignoringOtherApps: true)

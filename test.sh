@@ -10,6 +10,8 @@ xcrun swiftc -swift-version 5 Sources/{Layout,Localization,Path,Measurement,Sele
 "$temp/features"
 xcrun swiftc -swift-version 5 Sources/{Localization,SwitchModel}.swift Tests/Switch.swift -o "$temp/switch"
 "$temp/switch"
+xcrun swiftc -swift-version 5 Sources/{Localization,DeleteShortcut,CreateRequest,CreateItem}.swift FinderExtension/FinderSync.swift Tests/FileActions.swift -o "$temp/files"
+"$temp/files" "${1:-}"
 if [[ "${1:-}" == "--ui" ]]; then
     xcrun swiftc -swift-version 5 Sources/{Layout,Localization,Bar,WindowMotion}.swift Tests/Panel.swift -o "$temp/panel"
     "$temp/panel"

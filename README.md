@@ -12,6 +12,8 @@ Finer is a small macOS menu-bar utility that makes Finder more convenient:
 - **Path bar** — an editable address for the active folder.
 - **Selection size** — the total size of the selected files and folders.
 - **Name conflicts** — Keep Both, Skip, Stop, and Replace directly in Finder’s dialog, plus Esc to cancel the whole operation.
+- **Delete and ⇧Delete** — move the selection to the Trash or ask Finder to delete it immediately (1.3.0 test build).
+- **Create** — a Finder context submenu for new folders and empty files (1.3.0 test build).
 
 The interface is available in **English, Russian, German, French, Spanish, Portuguese, Japanese, and Simplified Chinese**. Choose a language in Finer’s menu under **Language**; **System** follows the macOS language selected for the app.
 
@@ -26,7 +28,7 @@ Finer runs on top of Finder and does not modify it. The app is written in Swift/
 [Finer 1.2.1](https://github.com/gmananton/Finer/releases/tag/v1.2.1) runs natively on Apple Silicon and Intel Macs with macOS 13 or later. The [ZIP archive](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip) contains `Finer.app` and the source code. You can verify the download with the [SHA-256 checksum](https://github.com/gmananton/Finer/releases/download/v1.2.1/Finer-1.2.1.zip.sha256).
 
 1. Download the archive, unpack it, and move `Finer.app` to Applications.
-2. Open Finer. A smile-slider icon appears in the menu bar. All four features are enabled by default and are saved independently; Launch at login can be enabled in the Finer menu.
+2. Open Finer. A smile-slider icon appears in the menu bar. Finer saves each feature setting independently. Launch at login is available in the Finer menu.
 3. The build is signed locally, without Apple notarization. If macOS will not open the downloaded app, right-click it and choose **Open**, or go to **System Settings** → **Privacy & Security**, scroll down to Finer, and click **Open Anyway**. On some macOS versions you may need this command instead:
 
    ```bash
@@ -34,11 +36,27 @@ Finer runs on top of Finder and does not modify it. The app is written in Swift/
    ```
 
 4. To use the path bar and selection size, allow Finer to control Finder: **System Settings** → **Privacy & Security** → **Automation** → Finer → Finder. Finer may ask for access on first launch; if you declined, enable it here and choose **Connect Finder** in the Finer menu.
-5. For the four buttons and the window switcher, enable Finer under **Accessibility** (in macOS 27 this section is called **Device Control and Data Access**).
+5. For the four buttons, the window switcher and the Delete shortcuts, enable Finer under **Accessibility** (in macOS 27 this section is called **Device Control and Data Access**).
 6. For thumbnails in the window switcher, enable Finer under **Screen & System Audio Recording**. Without this permission, the switcher still works, but it shows app icons instead of window previews and adds a hint at the bottom of the panel.
 7. If the path bar or status bar is hidden in Finder, turn it on in Finder’s **View** menu: **Show Path Bar** (⌥⌘P) and **Show Status Bar** (⌘/).
 
 macOS permission dialogs and the names of system settings use the macOS language. The Finer interface language is selected separately in Finer’s menu.
+
+## File actions in the 1.3.0 test build
+
+These features are available in the current source build. The published 1.2.1 download predates them.
+
+### Delete shortcuts
+
+Select one or more files or folders in Finder. **Delete** (⌫ or ⌦) invokes Finder’s Move to Trash command. **Shift+Delete** asks Finder to delete the selection immediately. **Confirming this action bypasses the Trash and cannot be undone.** Choose Cancel to keep the items.
+
+Finder handles the operation and any volume-specific warnings. Holding a key does not repeat the operation. Text editing, search, renaming and other apps keep their usual keys. Turn the shortcuts off with **Delete and ⇧Delete in Finder** in Finer’s menu.
+
+### Create a folder or file
+
+Choose **Create menu in Finder…** in Finer and enable the **Finer** Finder extension in System Settings. macOS controls the extension separately from the other menu switches. Its context menu follows the system language.
+
+Right-click a folder’s background and choose **Create → Folder…** or **Create → File…**. You can also right-click an existing item. A single folder targets its contents, while files target their containing folder. Check the destination in the dialog and enter a name. The suggested file extension is `.txt`. Change it or remove it to create any empty file. Existing items are never overwritten.
 
 ## Window switching with ⌘Tab
 
@@ -104,7 +122,7 @@ If you press Esc in a recognized dialog, Finer presses Finder’s native **Stop*
 
 If Finder does not confirm the action, Finer removes the extra buttons and leaves the original dialog in place. Use the native Option shortcut if needed. Separate folder-merge dialogs and other non-standard dialogs are not supported. If Finder shows several independent conflicts in one window, the native buttons remain until only one conflict is left in that window.
 
-A check mark in Finer’s menu means that the feature is enabled and access is granted. A dash means that the feature is enabled but macOS is not allowing it to work. The **No access to Finder buttons…** item opens the relevant settings section; the four buttons and the window switcher require **Accessibility** (in macOS 27, **Device Control and Data Access**).
+A check mark in Finer’s menu means that the feature is enabled and access is granted. A dash means that the feature is enabled but macOS is not allowing it to work. The **No access to Finder buttons…** item opens the relevant settings section; the four buttons, window switcher and Delete shortcuts require **Accessibility** (in macOS 27, **Device Control and Data Access**).
 
 ## If access disappears after an update
 

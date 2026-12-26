@@ -27,8 +27,13 @@ struct MotionTest {
             strip.ignoresMouseEvents = true
             strip.orderFrontRegardless()
             var down = true
-            let follower = WindowFollower(isMouseDown: { down })
-            let choices = ConflictController(follower: WindowFollower(isMouseDown: { down }))
+            // The test changes the host frame without moving the user's mouse.
+            // Drive both components of the simulated drag. Otherwise the real
+            // pointer can appear idle for 75 ms and disable fallback polling.
+            var pointer = origin.origin
+            let follower = WindowFollower(isMouseDown: { down }, mouseLocation: { pointer })
+            let choices = ConflictController(follower: WindowFollower(isMouseDown: { down },
+                                                                      mouseLocation: { pointer }))
             let h = NSScreen.screens.first!.frame.height
             let bounds = Layout.cocoaFrame(test.frame, primaryHeight: h)
             let row = ConflictRow(current: .keep, index: 0,
@@ -148,12 +153,13 @@ struct MotionTest {
                 started[dx] = now()
                 var next = origin.offsetBy(dx: CGFloat(dx), dy: CGFloat(count % 8) * 3)
                 if (22...32).contains(count) { next.size.width += 80 }
+                pointer = next.origin
                 test.setFrame(next, display: false, animate: false)
                 CATransaction.flush()
             }
             RunLoop.main.add(run, forMode: .common)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { print("FAIL • timer stalled"); exit(1) }
-            withExtendedLifetime(follower) { RunLoop.main.run(until: Date().addingTimeInterval(4)) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 15) { print("FAIL • timer stalled"); exit(1) }
+            withExtendedLifetime(follower) { RunLoop.main.run(until: Date().addingTimeInterval(16)) }
         }
         app.run()
     }

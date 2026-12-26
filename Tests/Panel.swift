@@ -55,8 +55,10 @@ struct PanelTest {
             check(pasteboard.string(forType: .string) == path, "copy full path to isolated pasteboard")
             buttons[0].performClick(nil)
             check(submitted == "..", "parent folder button")
-            panel.focusAddress()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            // focusAddress selects synchronously. Finish in the same run-loop
+            // turn so physical keystrokes cannot replace the test selection.
+            func checkEditor() {
+                panel.focusAddress()
                 guard let editor = panel.firstResponder as? NSTextView else {
                     print("FAIL • editor has no focus")
                     exit(1)
@@ -81,6 +83,7 @@ struct PanelTest {
                 print("OK • AppKit buttons, isolated clipboard, focus, selection, editing, Return, Escape and restore")
                 exit(0)
             }
+            checkEditor()
         }
         app.run()
     }
