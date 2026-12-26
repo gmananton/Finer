@@ -16,7 +16,7 @@ final class SizeController {
     private var reading = false
     private var showing = false
     private var fallback = false
-    private var error: String?
+    private var error: Error?
     var onStatus: ((_ fallback: String, _ description: String) -> Void)?
     var count: Int { selection?.count ?? 0 }
     var exactBytes: Int64? {
@@ -24,18 +24,18 @@ final class SizeController {
         return report.bytes
     }
     var title: String {
-        if let error { return error }
-        guard count > 0 else { return "Выделите файлы в Finder" }
-        guard let report else { return "Подсчёт…" }
-        guard report.available else { return "Размер недоступен" }
+        if let error { return error.localizedDescription }
+        guard count > 0 else { return L10n.t(.sizeSelectFiles) }
+        guard let report else { return L10n.t(.sizeCounting) }
+        guard report.available else { return L10n.t(.sizeUnavailable) }
         let prefix = report.skipped > 0 ? "≥ " : ""
         let suffix = token != nil && lastFinished == 0 ? "…" : ""
         return SizeText.label(prefix + SizeText.format(report.bytes) + suffix)
-            + "  ·  " + SizeText.exact(report.bytes) + " Б"
+            + "  ·  " + SizeText.exact(report.bytes) + " " + L10n.byteUnit
     }
     var detail: String {
-        var text = "Выбрано объектов — \(count)"
-        if let report, report.skipped > 0 { text += "   ·   Пропущено — \(report.skipped)" }
+        var text = L10n.format(.sizeSelectedCount, count)
+        if let report, report.skipped > 0 { text += "   ·   " + L10n.format(.sizeSkippedCount, report.skipped) }
         return text
     }
 
@@ -85,7 +85,7 @@ final class SizeController {
                 case .success(let value): self.accept(value)
                 case .failure(let failure):
                     self.clear()
-                    self.error = failure.localizedDescription
+                    self.error = failure
                 }
             }
         }
@@ -105,6 +105,12 @@ final class SizeController {
                   ProcessInfo.processInfo.systemUptime - lastFinished > 3 {
             measure(items)
         }
+    }
+
+    /// Re-render the selection with the newly selected interface language.
+    func languageChanged() {
+        guard selection != nil else { return }
+        render()
     }
 
     func refresh() {
@@ -144,12 +150,12 @@ final class SizeController {
 
     private func render() {
         guard let window, selection != nil else { return }
-        var text = "Подсчёт…"
+        var text = L10n.t(.sizeCounting)
         var compact = "…"
         if let report {
             if !report.available {
-                text = "Нет доступа"
-                compact = "Н/Д"
+                text = L10n.t(.sizeNoAccess)
+                compact = L10n.t(.sizeNotAvailableShort)
             } else {
                 let prefix = report.skipped > 0 ? "≥ " : ""
                 let suffix = token != nil && lastFinished == 0 ? "…" : ""

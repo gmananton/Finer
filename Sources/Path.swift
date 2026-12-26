@@ -1,15 +1,25 @@
 import Foundation
 
-enum PathError: String, LocalizedError {
-    case empty = "Введите путь к папке."
-    case invalid = "Укажите путь на Mac или локальный адрес file://."
-    case noBase = "Здесь нужен полный путь, например ~/Downloads."
-    case missing = "Папка не найдена или нет доступа."
-    case file = "Это файл. Укажите папку."
-    case changed = "Активное окно или папка изменились. Повторите переход."
-    case unavailable = "Finder не смог открыть папку."
+enum PathError: LocalizedError {
+    case empty
+    case invalid
+    case noBase
+    case missing
+    case file
+    case changed
+    case unavailable
 
-    var errorDescription: String? { rawValue }
+    var errorDescription: String? {
+        switch self {
+        case .empty: return L10n.t(.pathErrorEmpty)
+        case .invalid: return L10n.t(.pathErrorInvalid)
+        case .noBase: return L10n.t(.pathErrorNoBase)
+        case .missing: return L10n.t(.pathErrorMissing)
+        case .file: return L10n.t(.pathErrorFile)
+        case .changed: return L10n.t(.pathErrorChanged)
+        case .unavailable: return L10n.t(.pathErrorUnavailable)
+        }
+    }
 }
 
 enum FolderPath {

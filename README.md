@@ -6,120 +6,124 @@
 
 <p align="center"><strong>Make Finder finer.</strong></p>
 
-Finer — небольшая утилита для строки меню macOS, которая делает Finder удобнее:
+Finer is a small macOS menu-bar utility that makes Finder more convenient:
 
-- **⌘Tab** — переключатель всех окон с превью, включая несколько окон одной программы.
-- **Строка пути** — редактируемый адрес активной папки.
-- **Размер выделения** — общий размер выбранных файлов и папок.
-- **Совпадение имён** — действия «Оставить оба», «Пропустить», «Остановить» и «Заменить» сразу в диалоге, а также отмена копирования клавишей Esc.
+- **⌘Tab** — a switcher for every window with previews, including multiple windows of the same app.
+- **Path bar** — an editable address for the active folder.
+- **Selection size** — the total size of the selected files and folders.
+- **Name conflicts** — Keep Both, Skip, Stop, and Replace directly in Finder’s dialog, plus Esc to cancel the whole operation.
 
-Finer работает поверх Finder и не изменяет его. Приложение написано на Swift/AppKit, не использует сторонних библиотек, не обращается к сети и не собирает телеметрию.
+The interface is available in **English, Russian, German, French, Spanish, Portuguese, Japanese, and Simplified Chinese**. Choose a language in Finer’s menu under **Language**; **System** follows the macOS language selected for the app.
 
-![Переключатель окон Finer](docs/screenshots/switcher.png)
+Finer runs on top of Finder and does not modify it. The app is written in Swift/AppKit, has no third-party dependencies, and makes no network requests or collects telemetry.
 
-*Переключатель окон. На всех скриншотах — тестовые окна и файлы.*
+![Finer window switcher](docs/screenshots/switcher.png)
 
-## Скачать и установить
+*The Finer window switcher. All screenshots use test windows and files.*
 
-Последний релиз: [Finer 1.1.2](https://github.com/gmananton/Finer/releases/latest). Сборка универсальная (Apple Silicon и Intel), для macOS 13 и новее. В архиве `Finer.app` и исходники. SHA-256 архива `Finer-1.1.2.zip`: `173bf13d26e347b3f496d66bf13cc65dc4dc430cf7dac9f69ff22729514c1ec0`.
+## Download and install
 
-1. Скачайте архив, распакуйте и перенесите `Finer.app` в «Программы».
-2. Откройте Finer. В строке меню появится значок с улыбкой-ползунком. Все четыре функции изначально включены и сохраняются независимо; автозапуск можно включить в меню Finer.
-3. Сборка подписана локально, без нотаризации Apple. Если macOS не даёт открыть скачанное приложение, нажмите по нему правой кнопкой → «Открыть» или откройте «Системные настройки» → «Конфиденциальность и безопасность», прокрутите вниз до Finer и нажмите «Всё равно открыть». В некоторых версиях macOS может понадобиться команда:
+Latest release: [Finer 1.2.0](https://github.com/gmananton/Finer/releases/latest). It is a universal build for Apple Silicon and Intel, for macOS 13 or later. The archive contains `Finer.app` and the source. The SHA-256 checksum is attached to the release as `Finer-1.2.0.zip.sha256`.
+
+1. Download the archive, unpack it, and move `Finer.app` to Applications.
+2. Open Finer. A smile-slider icon appears in the menu bar. All four features are enabled by default and are saved independently; Launch at login can be enabled in the Finer menu.
+3. The build is signed locally, without Apple notarization. If macOS will not open the downloaded app, right-click it and choose **Open**, or go to **System Settings** → **Privacy & Security**, scroll down to Finer, and click **Open Anyway**. On some macOS versions you may need this command instead:
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Finer.app
    ```
 
-4. Если вы хотите использовать строку пути и размер, разрешите Finer управлять Finder: «Системные настройки» → «Конфиденциальность и безопасность» → «Автоматизация» → Finer → Finder. При первом запуске Finer может запросить доступ сам; если вы отказали, включите его здесь и выберите «Подключить Finder» в меню Finer.
-5. Для четырёх кнопок и переключателя окон включите Finer в разделе «Универсальный доступ» (в macOS 27 он называется «Управление устройством и доступ к данным»).
-6. Для миниатюр в переключателе окон включите Finer в разделе «Запись экрана и системного звука». Без этого разрешения переключатель работает, но вместо снимков окон показывает значки программ и подсказку внизу панели.
-7. Если строки пути или состояния окна Finder скрыты, включите их в меню «Вид» окна Finder: «Показать строку пути» (⌥⌘P) и «Показать строку состояния» (⌘/).
+4. To use the path bar and selection size, allow Finer to control Finder: **System Settings** → **Privacy & Security** → **Automation** → Finer → Finder. Finer may ask for access on first launch; if you declined, enable it here and choose **Connect Finder** in the Finer menu.
+5. For the four buttons and the window switcher, enable Finer under **Accessibility** (in macOS 27 this section is called **Device Control and Data Access**).
+6. For thumbnails in the window switcher, enable Finer under **Screen & System Audio Recording**. Without this permission, the switcher still works, but it shows app icons instead of window previews and adds a hint at the bottom of the panel.
+7. If the path bar or status bar is hidden in Finder, turn it on in Finder’s **View** menu: **Show Path Bar** (⌥⌘P) and **Show Status Bar** (⌘/).
 
-## Переключение окон по ⌘Tab
+macOS permission dialogs and the names of system settings use the macOS language. The Finer interface language is selected separately in Finer’s menu.
 
-Пока Finer запущен и галочка включена, ⌘Tab открывает сетку всех окон всех программ. В ней отдельные плитки для нескольких окон одного приложения, свёрнутых окон и окон на других рабочих столах. Под снимком окна показаны значок приложения, название окна и название программы.
+## Window switching with ⌘Tab
 
-| Действие | Как выполнить |
+While Finer is running and the feature is checked, ⌘Tab opens a grid of every window from every app. It has separate tiles for multiple windows of the same app, minimized windows, and windows on other Spaces. Below each window thumbnail are the app icon, the window title, and the app name.
+
+| Action | How |
 | --- | --- |
-| Показать сетку и перейти вперёд | ⌘Tab; удерживать ⌘ и нажимать Tab |
-| Перейти назад | ⇧⌘Tab |
-| Перемещаться стрелками | ← ↑ назад, → ↓ вперёд |
-| Перейти к выбранному окну | Отпустить ⌘ |
-| Отменить | Esc |
-| Выбрать мышью | Клик по плитке |
+| Open the grid and move forward | ⌘Tab; keep ⌘ held and press Tab |
+| Move backward | ⇧⌘Tab |
+| Move with the arrow keys | ← ↑ backward, → ↓ forward |
+| Switch to the selected window | Release ⌘ |
+| Cancel | Esc |
+| Choose with the mouse | Click a tile |
 
-Порядок плиток — по последнему использованию. Первое нажатие выбирает следующее окно, а не текущее. Свёрнутое окно разворачивается при переходе. Если нужное окно находится на другом рабочем столе, Finer переходит туда же. Окно одного приложения можно выбрать, даже если это приложение уже активно.
+Tiles are ordered by most recent use. The first press selects the next window rather than the current one. A minimized window is restored when it is selected. If the window is on another Space, Finer switches to that Space. A window of an app can be selected even when that app is already active.
 
-Миниатюры прогреваются сразу после запуска и хранятся в памяти, пока Finer запущен. Поэтому к нажатию ⌘Tab снимки уже стоят на своих местах — без мигания и постепенного появления; после переключения и при получении окном фокуса они обновляются в фоне.
+Thumbnails are warmed up right after launch and kept in memory while Finer is running. By the time ⌘Tab is pressed, the previews are already in place, without flicker or gradual appearance. After switching, and whenever a window gains focus, previews are refreshed in the background.
 
-Пока функция включена, Finer забирает ⌘Tab у системы. Выключите галочку или выберите «Приостановить» — вернётся штатный переключатель macOS. После выхода из Finer он тоже возвращается. Символические сочетания клавиш в системе при этом не меняются.
+While the feature is enabled, Finer takes over ⌘Tab from the system. Uncheck it or choose **Pause**, and the native macOS switcher returns. It also returns after Finer quits. The system symbolic keyboard shortcuts are not changed.
 
-Пока курсор находится в защищённом поле ввода пароля, macOS не передаёт Finer нажатия, и работает штатный переключатель.
+While the cursor is in a secure password field, macOS does not pass key presses to Finer, so the native switcher is used.
 
-## Строка пути и размер выделения
+## Path bar and selection size
 
-![Строка пути и размер выделения в Finder](docs/screenshots/finder.png)
+![Finer path bar and selection size in Finder](docs/screenshots/finder.png)
 
-*Адрес в строке пути Finer выделен для редактирования; внизу слева показан общий размер трёх выбранных файлов.*
+*The Finer path bar is in edit mode with the address selected; the total size of the three selected files appears at bottom left.*
 
-### Строка пути
+### Path bar
 
-В стандартном режиме адрес занимает место штатной строки пути над строкой состояния и начинается справа от боковой панели. Если строка пути скрыта или в окне мало места, поле появляется отдельно. Другие положения доступны в «Настройках строки пути». Панели следуют за активным окном и скрываются при переходе в другую программу.
+In the standard layout, the address occupies the place of the native path bar above the status bar and starts to the right of the sidebar. If the path bar is hidden or the window is too narrow, the field appears separately. Other positions are available in **Path bar settings**. The panels follow the active window and hide when another app becomes active.
 
-| Действие | Как выполнить |
+| Action | How |
 | --- | --- |
-| Выделить весь путь | Клик по полю или ⌥D в Finder |
-| Скопировать | ⌘C для выделенного текста или кнопка справа для полного пути |
-| Перейти в папку | Ввести адрес и нажать Return или синюю стрелку |
-| Отменить ввод | Esc |
-| Подняться на уровень | Стрелка вверх слева |
-| На время вернуть штатную строку | Удерживать ⌥ вне режима ввода |
+| Select the whole path | Click the field or press ⌥D in Finder |
+| Copy | ⌘C for the selected text, or the button on the right for the full path |
+| Go to a folder | Enter an address and press Return or the blue arrow |
+| Cancel editing | Esc |
+| Go up one level | The up arrow on the left |
+| Show Finder’s native path temporarily | Hold ⌥ outside edit mode |
 
-Можно ввести полный путь, `~/Downloads`, `../` или локальный адрес `file:///`. У разделов вроде AirDrop может не быть обычного пути.
+You can enter a full path, `~/Downloads`, `../`, or a local `file:///` address. Some locations, such as AirDrop, may not have a conventional path.
 
-### Размер выделенных файлов
+### Selection size
 
-Выберите файлы или папки. В левой части строки состояния появится их общий логический размер. В узком окне или при скрытой строке состояния сумма видна рядом со значком Finer в строке меню. В меню можно скопировать точное число байтов и запустить пересчёт, например после изменения содержимого выделенной папки.
+Select files or folders. Their total logical size appears at the left of the status bar. In a narrow window, or when the status bar is hidden, the total appears next to the Finer icon in the menu bar. The menu can copy the exact byte count and recalculate the size, for example after the contents of a selected folder change.
 
-В подсчёт входят скрытые файлы и содержимое пакетов. Вложенные объекты, выбранные вместе с родительской папкой, считаются один раз. Символические ссылки учитываются без перехода по ним. Для защищённых папок и внешних дисков macOS может отдельно запросить доступ. Знак ≥ означает, что часть объектов пропущена.
+The calculation includes hidden files and the contents of packages. Nested items selected together with their parent folder are counted once. Symbolic links are counted without following them. macOS may ask separately for access to protected folders and external disks. A ≥ sign means that some items were skipped.
 
-## Совпадение имён: четыре кнопки и Esc
+## Name conflicts: four buttons and Esc
 
-![Диалог совпадения имён с кнопками Finer](docs/screenshots/conflict.png)
+![Finder name-conflict dialog with Finer’s buttons](docs/screenshots/conflict.png)
 
-*Штатный диалог Finder; две дополнительные кнопки добавляет Finer. Esc нажимает «Остановить» и отменяет операцию целиком.*
+*Finder’s native name-conflict dialog with Finer’s two extra buttons. Esc presses Stop and cancels the whole operation.*
 
-При копировании или перемещении файлов Finer размещает в диалоге совпадения имён обе кнопки: «Оставить оба» и «Пропустить». Штатные «Остановить» и «Заменить» остаются на месте. Нажмите нужную кнопку без удержания Option. Если слева уже есть флажок или места мало, дополнительная кнопка появляется рядом с окном, обычно снизу. Во время перетаскивания кнопки следуют за окном.
+When you copy or move files, Finer places both alternative actions in Finder’s name-conflict dialog: **Keep Both** and **Skip**. The native **Stop** and **Replace** buttons remain in place. Click the button you want without holding Option. If a checkbox already occupies the free space, or the dialog is narrow, the extra button appears next to the dialog, usually below it. The buttons follow the dialog while it moves.
 
-Если в распознанном диалоге нажать Esc, Finer нажимает штатную кнопку «Остановить»: копирование или перемещение отменяется целиком. Esc перехватывается только без ⌘, ⌥, ⌃ и ⇧ и только пока такой диалог открыт; в остальное время он работает как обычно.
+Finer recognizes Finder’s standard horizontal row of three buttons in every supported language, including the Portuguese and Chinese variants Finder ships. It mirrors the button titles Finder uses, so the extra buttons match the language of the active Finder dialog. To carry out the action, Finer checks the active dialog, sends an Option event only to the Finder process when needed, verifies the action title, and presses the corresponding button through Accessibility. It never makes an automatic choice.
 
-Finer распознаёт стандартную горизонтальную группу из трёх кнопок на русском или английском языке. Для первых двух вариантов он проверяет активный диалог, при необходимости передаёт событие Option только процессу Finder, проверяет название действия и нажимает соответствующую кнопку через универсальный доступ. Автоматического выбора нет.
+If you press Esc in a recognized dialog, Finer presses Finder’s native **Stop** button: the copy or move is cancelled completely. Esc is intercepted only without ⌘, ⌥, ⌃, and ⇧, and only while such a dialog is open; otherwise it works normally.
 
-Если Finder не подтвердит действие, Finer уберёт дополнительные кнопки и оставит исходный диалог. При необходимости используйте штатный вариант с Option. Отдельные диалоги объединения папок и другие нестандартные окна не поддерживаются. Если Finder показывает несколько независимых конфликтов в одном окне, остаются штатные кнопки, пока в окне не останется один конфликт.
+If Finder does not confirm the action, Finer removes the extra buttons and leaves the original dialog in place. Use the native Option shortcut if needed. Separate folder-merge dialogs and other non-standard dialogs are not supported. If Finder shows several independent conflicts in one window, the native buttons remain until only one conflict is left in that window.
 
-Галочка в меню Finer означает, что функция включена и доступ получен. Прочерк означает, что функция включена, но macOS не даёт ей работать. Пункт «Нет доступа к кнопкам Finder…» открывает нужный раздел настроек; для четырёх кнопок и переключателя окон требуется «Универсальный доступ» (в macOS 27 — «Управление устройством и доступ к данным»).
+A check mark in Finer’s menu means that the feature is enabled and access is granted. A dash means that the feature is enabled but macOS is not allowing it to work. The **No access to Finder buttons…** item opens the relevant settings section; the four buttons and the window switcher require **Accessibility** (in macOS 27, **Device Control and Data Access**).
 
-## Если после обновления пропал доступ
+## If access disappears after an update
 
-Локально подписанное приложение после пересборки может не совпасть с сохранённым разрешением macOS. В меню Finer вместо галочки появится прочерк; в разделе разрешений переключатель может выглядеть включённым, но не действовать.
+A locally signed app can fail to match a permission saved by macOS after a rebuild. Finer’s menu shows a dash instead of a check mark; the switch in the permissions section may look enabled but have no effect.
 
-1. В меню Finer выберите «Нет доступа к кнопкам Finder…» → «Открыть настройки».
-2. В macOS 27 откройте «Конфиденциальность и безопасность» → «Управление устройством и доступ к данным», выберите строку Finer и нажмите «Удалить». В более ранних версиях macOS удалите кнопкой «−» устаревшую запись Finer или Findelier.
-3. Снова выберите в меню Finer «Нет доступа к кнопкам Finder…» → «Открыть настройки». macOS запросит доступ заново.
-4. В macOS 27 включите Finer в появившемся списке. В более ранних версиях macOS нажмите «+», затем ⇧⌘G, вставьте сохранённый путь через ⌘V и нажмите Return, после чего включите переключатель.
-5. Для записи экрана удалите старую строку Finer в разделе «Запись экрана и системного звука», перезапустите Finer и разрешите запись заново; если macOS попросит перезапустить Finer после включения, согласитесь.
-6. Вернитесь в Finder. Если macOS предложит перезапустить Finer, согласитесь. Проверьте, что в меню Finer напротив функций снова появились галочки.
+1. In the Finer menu, choose **No access to Finder buttons…** → **Open Settings**.
+2. In macOS 27, open **Privacy & Security** → **Device Control and Data Access**, select the Finer entry, and click **Delete**. On earlier macOS versions, remove the outdated Finer or Findelier entry with the **−** button.
+3. Choose **No access to Finder buttons…** → **Open Settings** in the Finer menu again. macOS asks for access again.
+4. In macOS 27, enable Finer in the list that appears. On earlier macOS versions, click **+**, then ⇧⌘G, paste the saved path with ⌘V, and press Return; then enable the switch.
+5. For Screen Recording, delete the old Finer entry in **Screen & System Audio Recording**, restart Finer, and allow screen recording again. If macOS asks you to restart Finer after enabling it, agree.
+6. Return to Finder. If macOS offers to restart Finer, agree. Check that the Finer menu once again shows check marks next to the features.
 
-## Приватность
+## Privacy
 
-Finer работает только с вашим Mac: управляет Finder через системные API, не подключается к сети и не отправляет телеметрию. Настройки хранятся в стандартном домене `local.findelier.mac`. Приложение не изменяет файлы Finder.
+Finer works only with your Mac: it uses system APIs to control Finder, does not connect to the network, and does not send telemetry. Settings are stored in the standard `local.findelier.mac` domain. The app does not modify Finder’s files.
 
-## Сборка и проверки
+## Build and tests
 
-Чтобы собрать значок с помощью Icon Composer, используйте Xcode 26 или новее. Исходный рисунок находится в `Resources/Finer.icon/Assets/Finer.png`. Если средства Icon Composer недоступны, сборка использует готовый `Resources/Finer.icns`; macOS может добавить вокруг значка рамку.
+To compile the icon with Icon Composer, use Xcode 26 or later. The source artwork is at `Resources/Finer.icon/Assets/Finer.png`. If Icon Composer is not available, the build uses the supplied `Resources/Finer.icns`; macOS may draw a border around the icon in that case.
 
-Для сборки нужны инструменты разработчика Apple со Swift и SDK macOS. В корне проекта выполните:
+Building requires Apple’s developer tools with Swift and the macOS SDK. From the project root run:
 
 ```bash
 ./build.sh
@@ -127,6 +131,6 @@ Finer работает только с вашим Mac: управляет Finder
 ./test.sh --ui
 ```
 
-Приложение появится в `build/Finer.app`. Проверка с параметром `--ui` открывает временные окна AppKit и использует отдельный буфер обмена. Она моделирует диалог в собственном процессе, не выполняет операции в Finder и проверяет в том числе раскладку переключателя окон. На заблокированном экране часть проверки, требующая фокуса окна, пропускается.
+The app appears in `build/Finer.app`. The `--ui` test opens temporary AppKit windows and uses a separate pasteboard. It simulates the dialog inside its own process, does not perform operations in Finder, and also checks the window-switcher layout. On a locked screen, the part of the test that requires window focus is skipped.
 
-Подробный журнал разработки, технические заметки и история изменений — в [CONTEXT.md](CONTEXT.md).
+The detailed development journal, technical notes, and change history (in Russian) are in [CONTEXT.md](CONTEXT.md).

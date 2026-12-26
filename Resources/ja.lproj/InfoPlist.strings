@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "FinerはアクティブなFinderウインドウのパスを表示し、入力したフォルダに移動して、選択したファイルとフォルダのサイズを計算します。";
+"NSDesktopFolderUsageDescription" = "デスクトップ上で選択したファイルとフォルダのサイズを計算するために使用します。";
+"NSDocumentsFolderUsageDescription" = "書類内で選択したファイルとフォルダのサイズを計算するために使用します。";
+"NSDownloadsFolderUsageDescription" = "ダウンロード内で選択したファイルとフォルダのサイズを計算するために使用します。";
+"NSNetworkVolumesUsageDescription" = "ネットワークボリューム上で選択したファイルとフォルダのサイズを計算するために使用します。";
+"NSRemovableVolumesUsageDescription" = "取り外し可能なボリューム上で選択したファイルとフォルダのサイズを計算するために使用します。";

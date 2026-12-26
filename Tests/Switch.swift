@@ -35,6 +35,7 @@ struct SwitchTests {
     }
 
     static func main() {
+        L10n.current = .ru
         check(SwitchText.singleLine("  Hello \n world\tagain  ") == "Hello world again", "title whitespace")
         check(SwitchText.singleLine("", fallback: "App") == "App", "empty title fallback")
         check(window(1, "Finder", "Docs").displayTitle == "Docs", "window title")

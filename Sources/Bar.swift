@@ -40,6 +40,10 @@ private final class SymbolButton: NSButton {
     }
 
     required init?(coder: NSCoder) { fatalError() }
+    func setLabel(_ label: String) {
+        setAccessibilityLabel(label)
+        toolTip = label
+    }
     func setSymbol(_ symbol: String) {
         image = NSImage(systemSymbolName: symbol, accessibilityDescription: toolTip)?
             .withSymbolConfiguration(.init(pointSize: symbolSize, weight: .medium))
@@ -63,9 +67,9 @@ private final class SymbolButton: NSButton {
 }
 
 final class PathPanel: NSPanel, NSTextFieldDelegate {
-    private let up = SymbolButton("arrow.up", "На уровень выше")
-    private let copyPath = SymbolButton("doc.on.doc", "Скопировать весь путь")
-    private let go = SymbolButton("arrow.right.circle.fill", "Перейти в папку (Return)")
+    private let up = SymbolButton("arrow.up", L10n.t(.pathUp))
+    private let copyPath = SymbolButton("doc.on.doc", L10n.t(.pathCopyAll))
+    private let go = SymbolButton("arrow.right.circle.fill", L10n.t(.pathGo))
     private let address = AddressField()
     private let box = NSView()
     private let icon = NSImageView()
@@ -132,8 +136,8 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
         address.cell?.isScrollable = true
         address.lineBreakMode = .byTruncatingMiddle
         address.focusRingType = .none
-        address.setAccessibilityLabel("Путь к папке")
-        address.placeholderString = "Введите путь к папке"
+        address.setAccessibilityLabel(L10n.t(.pathAccessibility))
+        address.placeholderString = L10n.t(.pathPlaceholder)
         address.delegate = self
         box.addSubview(address)
         initialFirstResponder = background
@@ -287,6 +291,15 @@ final class PathPanel: NSPanel, NSTextFieldDelegate {
             editor.isContinuousSpellCheckingEnabled = false
         }
         updateStyle()
+    }
+
+    /// Update labels after the interface language changes without rebuilding the panel.
+    func updateLocalization() {
+        up.setLabel(L10n.t(.pathUp))
+        copyPath.setLabel(L10n.t(.pathCopyAll))
+        go.setLabel(L10n.t(.pathGo))
+        address.setAccessibilityLabel(L10n.t(.pathAccessibility))
+        address.placeholderString = L10n.t(.pathPlaceholder)
     }
 
     func controlTextDidChange(_ obj: Notification) {

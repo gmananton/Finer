@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer показывает путь активного окна Finder, переходит к введённой папке и считает размер выделенных файлов и папок.";
+"NSDesktopFolderUsageDescription" = "Для подсчёта размера выделенных файлов и папок на рабочем столе.";
+"NSDocumentsFolderUsageDescription" = "Для подсчёта размера выделенных файлов и папок в «Документах».";
+"NSDownloadsFolderUsageDescription" = "Для подсчёта размера выделенных файлов и папок в «Загрузках».";
+"NSNetworkVolumesUsageDescription" = "Для подсчёта размера выделенных файлов и папок на сетевом диске.";
+"NSRemovableVolumesUsageDescription" = "Для подсчёта размера выделенных файлов и папок на съёмном диске.";

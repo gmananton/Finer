@@ -2,6 +2,32 @@ import AppKit
 import CoreGraphics
 import ServiceManagement
 
+/// Finder connection state. The text is rendered from the current interface
+/// language whenever it is shown, so switching languages updates it at once.
+private enum FinderFeedback: Equatable {
+    case connecting
+    case openWindow
+    case noAccess(Int32)
+    case selectFolderWindow
+    case connected
+    case enablePathBar
+    case noRoom
+    case error(String)
+
+    var text: String {
+        switch self {
+        case .connecting: return L10n.t(.feedbackConnecting)
+        case .openWindow: return L10n.t(.feedbackOpenFinderWindow)
+        case .noAccess(let code): return L10n.format(.feedbackNoFinderAccess, code)
+        case .selectFolderWindow: return L10n.t(.feedbackSelectFolderWindow)
+        case .connected: return L10n.t(.feedbackConnected)
+        case .enablePathBar: return L10n.t(.feedbackEnablePathBar)
+        case .noRoom: return L10n.t(.feedbackNoRoom)
+        case .error(let message): return message
+        }
+    }
+}
+
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let tagline = "Make Finder finer."
     private let queue = DispatchQueue(label: "Finer.Finder", qos: .userInitiated)
@@ -31,7 +57,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var systemInactive = false
     private var generation = 0
     private var lastRead = TimeInterval.zero
-    private var feedback = "Подключение к Finder…"
+    private var feedback: FinderFeedback = .connecting
     private lazy var edge = (defaults.object(forKey: "placementV3") as? Int)
         .flatMap(Edge.init(rawValue:)) ?? .pathBar
     private var shortcutOnly: Bool { defaults.bool(forKey: "shortcutOnly") }
@@ -41,9 +67,15 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     init(defaults: UserDefaults = .standard) {
+        L10n.current = L10n.stored(in: defaults)
         self.defaults = defaults
         self.features = Features(store: defaults)
         super.init()
+        panel.updateLocalization()
+    }
+
+    private var preferredLanguage: AppLanguage? {
+        defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:))
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -111,13 +143,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func checkPermission() {
         guard !checking else { return }
         checking = true
-        feedback = "Подключение к Finder…"
+        feedback = .connecting
         queue.async {
             let code = Finder.access(prompt: true)
             DispatchQueue.main.async {
                 self.checking = false
                 self.allowed = code == 0
-                self.feedback = self.allowed ? "Откройте окно Finder" : "Нет доступа к Finder (\(code))"
+                self.feedback = self.allowed ? .openWindow : .noAccess(code)
                 guard self.features.any else { return }
                 self.contextChanged()
                 if !self.allowed && self.features.needsAutomation { self.explainPermission() }
@@ -148,29 +180,17 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard features.needsAccessibility, !ConflictController.trusted else { return }
         let alert = NSAlert()
         if features.switcher && features.conflicts {
-            alert.messageText = "Для переключения окон и кнопок нужен универсальный доступ"
+            alert.messageText = L10n.t(.accessibilityTitleBoth)
         } else if features.switcher {
-            alert.messageText = "Для переключения окон нужен универсальный доступ"
+            alert.messageText = L10n.t(.accessibilityTitleSwitcher)
         } else {
-            alert.messageText = "Для четырёх кнопок нужен универсальный доступ"
+            alert.messageText = L10n.t(.accessibilityTitleButtons)
         }
         let modern = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-        if modern {
-            alert.informativeText = """
-            macOS не разрешает этой копии Finer управлять окнами и кнопками других программ. Откройте «Конфиденциальность и безопасность» → «Управление устройством и доступ к данным» и включите переключатель Finer.
-
-            После обновления Finer в списке может остаться разрешение прежней сборки. Если включённый переключатель не действует, выберите строку Finer и нажмите «Удалить». Затем снова откройте этот пункт меню Finer и нажмите «Открыть настройки»: macOS запросит доступ заново — включите Finer в списке.
-            """
-        } else {
-            alert.informativeText = """
-            macOS не разрешает этой копии Finer управлять окнами и кнопками других программ. Включите Finer в разделе «Конфиденциальность и безопасность» → «Универсальный доступ».
-
-            Если доступ уже включён, удалите старую запись Finer или Findelier кнопкой «−» и добавьте текущую копию через «+». Чтобы найти её, скопируйте путь кнопкой ниже. В окне выбора нажмите ⇧⌘G, затем ⌘V и Return.
-            """
-        }
-        alert.addButton(withTitle: "Открыть настройки")
-        alert.addButton(withTitle: "Скопировать путь и открыть настройки")
-        alert.addButton(withTitle: "Позже")
+        alert.informativeText = L10n.t(modern ? .accessibilityBodyModern : .accessibilityBodyLegacy)
+        alert.addButton(withTitle: L10n.t(.openSettings))
+        alert.addButton(withTitle: L10n.t(.copyPathAndOpenSettings))
+        alert.addButton(withTitle: L10n.t(.later))
         NSApp.activate(ignoringOtherApps: true)
         switch alert.runModal() {
         case .alertFirstButtonReturn: accessSettings()
@@ -201,14 +221,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func explainScreenAccess() {
         guard features.switcher, !CGPreflightScreenCaptureAccess() else { return }
         let alert = NSAlert()
-        alert.messageText = "Для превью окон нужно разрешение на запись экрана"
-        alert.informativeText = """
-        Finer показывает миниатюры окон в переключателе по ⌘Tab. Для этого включите Finer в разделе «Конфиденциальность и безопасность» → «Запись экрана и системного звука». Если macOS попросит завершить Finer после включения, согласитесь и откройте его снова.
-
-        После обновления Finer в списке может остаться запись прежней сборки. Если превью не появляются, выберите строку Finer и нажмите «Удалить», затем перезапустите Finer и разрешите запись экрана заново.
-        """
-        alert.addButton(withTitle: "Открыть настройки")
-        alert.addButton(withTitle: "Позже")
+        alert.messageText = L10n.t(.screenAccessTitle)
+        alert.informativeText = L10n.t(.screenAccessBody)
+        alert.addButton(withTitle: L10n.t(.openSettings))
+        alert.addButton(withTitle: L10n.t(.later))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn,
            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
@@ -218,10 +234,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func explainPermission() {
         let alert = NSAlert()
-        alert.messageText = "Разрешите Finer управлять Finder"
-        alert.informativeText = "В разделе «Конфиденциальность и безопасность» → «Автоматизация» включите Finder для Finer. Затем нажмите на значок с улыбкой-ползунком в строке меню и выберите «Подключить Finder»."
-        alert.addButton(withTitle: "Открыть настройки")
-        alert.addButton(withTitle: "Позже")
+        alert.messageText = L10n.t(.automationTitle)
+        alert.informativeText = L10n.t(.automationBody)
+        alert.addButton(withTitle: L10n.t(.openSettings))
+        alert.addButton(withTitle: L10n.t(.later))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn,
            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
@@ -321,7 +337,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         guard let current = FinderFrame.front(pid: app.processIdentifier) else {
             if frame != nil { reset() }
-            feedback = "Откройте окно Finder"
+            feedback = .openWindow
             return
         }
         if current.number != frame?.number {
@@ -355,7 +371,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch result {
         case .success(let snapshot):
             guard let snapshot else {
-                feedback = "Выберите окно папки в Finder"
+                feedback = .selectFolderWindow
                 location = nil
                 focusRequested = false
                 shortcut.setEnabled(false)
@@ -374,7 +390,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if features.size, let target = sizeWindow {
                 sizes.poll(target)
             }
-            feedback = "Подключено к Finder"
+            feedback = .connected
             guard features.path else { return }
             revealFinderIfNeeded()
             if changed {
@@ -382,9 +398,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 panel.display(path: value.path)
             }
             if edge == .pathBar && !snapshot.chrome.hasPathBar {
-                feedback = "В Finder включите строку пути (⌥⌘P)"
+                feedback = .enablePathBar
             } else {
-                feedback = edge.inWindow && !isInline ? "Недостаточно места в окне" : "Подключено к Finder"
+                feedback = edge.inWindow && !isInline ? .noRoom : .connected
             }
             shortcut.setEnabled(!defaults.bool(forKey: "disableShortcut"))
             if focusRequested {
@@ -395,7 +411,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 panel.orderFrontRegardless()
             }
         case .failure(let error):
-            feedback = error.localizedDescription
+            feedback = .error(error.localizedDescription)
             if (error as? FinderFailure)?.accessDenied == true {
                 allowed = false
                 contextChanged()
@@ -519,60 +535,87 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ]))
         heading.attributedTitle = title
         menu.addItem(.separator())
-        item("Строка пути", #selector(togglePath), checked: features.path)
-        item("Размер выделенных файлов", #selector(toggleSize), checked: features.size)
-        let choices = item("Четыре кнопки при совпадении", #selector(toggleChoices), checked: features.conflicts)
+        item(L10n.t(.menuPath), #selector(togglePath), checked: features.path)
+        item(L10n.t(.menuSize), #selector(toggleSize), checked: features.size)
+        let choices = item(L10n.t(.menuConflicts), #selector(toggleChoices), checked: features.conflicts)
         if features.conflicts && !ConflictController.trusted {
             choices.state = .mixed
-            let access = item("Нет доступа к кнопкам Finder…", #selector(explainAccessibility))
+            let access = item(L10n.t(.menuNoAccessButtons), #selector(explainAccessibility))
             access.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
         }
-        let switching = item("Переключение окон по ⌘Tab", #selector(toggleSwitcher), checked: features.switcher)
+        let switching = item(L10n.t(.menuSwitcher), #selector(toggleSwitcher), checked: features.switcher)
         if features.switcher {
             if !ConflictController.trusted {
                 switching.state = .mixed
-                let access = item("Нет доступа к переключению окон…", #selector(explainAccessibility))
+                let access = item(L10n.t(.menuNoAccessSwitcher), #selector(explainAccessibility))
                 access.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             } else if !CGPreflightScreenCaptureAccess() {
-                let access = item("Нет доступа к превью окон…", #selector(explainScreenAccess))
+                let access = item(L10n.t(.menuNoAccessPreviews), #selector(explainScreenAccess))
                 access.image = NSImage(systemSymbolName: "photo.on.rectangle", accessibilityDescription: nil)
             }
         }
         if features.needsAutomation && !allowed {
-            item(checking ? "Подключение к Finder…" : "Подключить Finder", #selector(checkPermission)).isEnabled = !checking
+            item(checking ? L10n.t(.feedbackConnecting) : L10n.t(.menuConnectFinder), #selector(checkPermission)).isEnabled = !checking
         }
         menu.addItem(.separator())
         if features.size && sizes.count > 0 {
             item(sizes.title)
             item(sizes.detail)
-            item("Скопировать размер в байтах", #selector(copyBytes)).isEnabled = sizes.exactBytes != nil
-            item("Пересчитать", #selector(refreshSize))
+            item(L10n.t(.menuCopySizeBytes), #selector(copyBytes)).isEnabled = sizes.exactBytes != nil
+            item(L10n.t(.menuRecount), #selector(refreshSize))
             menu.addItem(.separator())
         }
         if features.path {
             let settings = NSMenu()
             settings.autoenablesItems = false
-            let parent = item("Настройки строки пути")
+            let parent = item(L10n.t(.menuPathSettings))
             parent.isEnabled = true
             parent.submenu = settings
-            for (name, value) in [("Над строкой состояния", Edge.pathBar), ("Вместо подписей кнопок", .inside),
-                                  ("Над окном", .above), ("Под окном", .below)] {
+            for (name, value) in [(L10n.t(.placementAboveStatusBar), Edge.pathBar),
+                                  (L10n.t(.placementInsteadOfCaptions), .inside),
+                                  (L10n.t(.placementAboveWindow), .above),
+                                  (L10n.t(.placementBelowWindow), .below)] {
                 item(name, #selector(chooseEdge(_:)), checked: edge == value && !shortcutOnly, in: settings).tag = value.rawValue
             }
-            item("Показывать только по ⌥D", #selector(onlyOnDemand), checked: shortcutOnly, in: settings)
+            item(L10n.t(.menuOnlyWithOptionD), #selector(onlyOnDemand), checked: shortcutOnly, in: settings)
             settings.addItem(.separator())
-            item("Выделять путь по ⌥D", #selector(toggleKey), checked: !defaults.bool(forKey: "disableShortcut"), in: settings)
-            if allowed && finder != nil && feedback != "Подключено к Finder" {
-                item(feedback, in: settings)
+            item(L10n.t(.menuSelectPathWithOptionD), #selector(toggleKey), checked: !defaults.bool(forKey: "disableShortcut"), in: settings)
+            if allowed && finder != nil && feedback != .connected {
+                item(feedback.text, in: settings)
             }
         }
-        item("Открыть Finder", #selector(showFinder))
-        item(suspended ? "Возобновить" : "Приостановить", #selector(pause)).isEnabled = features.everything || suspended
+        item(L10n.t(.menuOpenFinder), #selector(showFinder))
+        item(suspended ? L10n.t(.menuResume) : L10n.t(.menuPause), #selector(pause)).isEnabled = features.everything || suspended
         let login = SMAppService.mainApp.status
-        item("Запускать при входе", #selector(toggleLogin)).state = login == .enabled ? .on : (login == .requiresApproval ? .mixed : .off)
+        item(L10n.t(.menuStartAtLogin), #selector(toggleLogin)).state = login == .enabled ? .on : (login == .requiresApproval ? .mixed : .off)
         menu.addItem(.separator())
-        item("Как пользоваться…", #selector(help))
-        item("Завершить Finer", #selector(quit)).keyEquivalent = "q"
+        let languageMenu = NSMenu()
+        languageMenu.autoenablesItems = false
+        let system = item(L10n.t(.languageSystem), #selector(chooseLanguage(_:)), checked: preferredLanguage == nil, in: languageMenu)
+        system.representedObject = nil
+        languageMenu.addItem(.separator())
+        for language in AppLanguage.allCases {
+            let entry = item(language.endonym, #selector(chooseLanguage(_:)), checked: preferredLanguage == language,
+                             in: languageMenu)
+            entry.representedObject = language.rawValue
+        }
+        let language = item(L10n.t(.menuLanguage))
+        language.isEnabled = true
+        language.submenu = languageMenu
+        item(L10n.t(.menuHowToUse), #selector(help))
+        item(L10n.t(.menuQuit), #selector(quit)).keyEquivalent = "q"
+    }
+
+    @objc private func chooseLanguage(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let language = AppLanguage(rawValue: raw) {
+            defaults.set(raw, forKey: "language")
+            L10n.current = language
+        } else {
+            defaults.removeObject(forKey: "language")
+            L10n.current = AppLanguage.system()
+        }
+        panel.updateLocalization()
+        sizes.languageChanged()
     }
 
     private func updateMonitoring() {
@@ -671,8 +714,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         } catch {
             let alert = NSAlert()
-            alert.messageText = "Не удалось изменить автозапуск"
-            alert.informativeText = "Переместите Finer в «Программы» и откройте его оттуда. Автозапуск можно настроить в разделе «Основные» → «Объекты входа и расширения»."
+            alert.messageText = L10n.t(.loginErrorTitle)
+            alert.informativeText = L10n.t(.loginErrorBody)
+            alert.addButton(withTitle: L10n.t(.alertOK))
             alert.runModal()
         }
     }
@@ -680,20 +724,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func help() {
         let alert = NSAlert()
         alert.messageText = "Finer · \(Self.tagline)"
-        alert.informativeText = """
-        Строка пути
-        Клик или ⌥D выделяет адрес. ⌘C копирует выделенный текст, Enter открывает папку, Esc отменяет ввод. Удерживайте ⌥ вне поля, чтобы увидеть исходный путь Finder.
-
-        Размер выделения
-        Выделите объекты в Finder. Общая сумма появится внизу, а в узком окне — рядом со значком Finer. Точное число байтов и пересчёт доступны в меню. Знак ≥ означает, что часть объектов недоступна.
-
-        Совпадение имён
-        В диалогах копирования и перемещения Finer разделяет действия «Оставить оба» и «Пропустить». Для этого включите Finer в разделе «Универсальный доступ» в настройках конфиденциальности. Кнопки «Остановить» и «Заменить» остаются штатными. Esc в таком диалоге нажимает «Остановить» и отменяет операцию целиком.
-
-        Переключение окон
-        ⌘Tab открывает все окна всех программ, в том числе несколько окон одного приложения. Удерживайте ⌘ и нажимайте Tab, чтобы двигаться вперёд, Shift+Tab — назад, стрелки тоже работают. Отпустите ⌘, чтобы перейти к выбранному окну, Esc отменяет. Для миниатюр разрешите Finer запись экрана.
-        """
-        alert.addButton(withTitle: "Понятно")
+        alert.informativeText = [
+            L10n.t(.helpPathTitle), L10n.t(.helpPathBody), "",
+            L10n.t(.helpSizeTitle), L10n.t(.helpSizeBody), "",
+            L10n.t(.helpConflictTitle), L10n.t(.helpConflictBody), "",
+            L10n.t(.helpSwitcherTitle), L10n.t(.helpSwitcherBody)
+        ].joined(separator: "\n")
+        alert.addButton(withTitle: L10n.t(.gotIt))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }

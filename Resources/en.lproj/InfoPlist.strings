@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer shows the path of the active Finder window, navigates to the folder you enter, and calculates the size of selected files and folders.";
+"NSDesktopFolderUsageDescription" = "Used to calculate the size of selected files and folders on the Desktop.";
+"NSDocumentsFolderUsageDescription" = "Used to calculate the size of selected files and folders in Documents.";
+"NSDownloadsFolderUsageDescription" = "Used to calculate the size of selected files and folders in Downloads.";
+"NSNetworkVolumesUsageDescription" = "Used to calculate the size of selected files and folders on network volumes.";
+"NSRemovableVolumesUsageDescription" = "Used to calculate the size of selected files and folders on removable volumes.";

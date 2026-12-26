@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer zeigt den Pfad des aktiven Finder-Fensters an, navigiert zum eingegebenen Ordner und berechnet die Größe ausgewählter Dateien und Ordner.";
+"NSDesktopFolderUsageDescription" = "Zur Berechnung der Größe ausgewählter Dateien und Ordner auf dem Schreibtisch.";
+"NSDocumentsFolderUsageDescription" = "Zur Berechnung der Größe ausgewählter Dateien und Ordner im Ordner „Dokumente“.";
+"NSDownloadsFolderUsageDescription" = "Zur Berechnung der Größe ausgewählter Dateien und Ordner im Ordner „Downloads“.";
+"NSNetworkVolumesUsageDescription" = "Zur Berechnung der Größe ausgewählter Dateien und Ordner auf Netzwerkvolumes.";
+"NSRemovableVolumesUsageDescription" = "Zur Berechnung der Größe ausgewählter Dateien und Ordner auf Wechselmedien.";

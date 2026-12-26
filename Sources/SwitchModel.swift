@@ -174,7 +174,7 @@ enum SwitchLayout {
     static let maxTileWidth: CGFloat = 300
     static let maxGridWidth: CGFloat = 1520
     static let screenMargin: CGFloat = 20
-    static let previewHint = "Превью окон — разрешите Finer запись экрана"
+    static var previewHint: String { L10n.t(.switchPreviewHint) }
 
     /// Choose a grid for the screen. If all windows cannot fit at a readable
     /// size, the largest fitting grid becomes one page and Cmd+Tab pages

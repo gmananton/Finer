@@ -2,6 +2,8 @@ import Foundation
 import OSAKit
 import Darwin
 
+L10n.current = .ru
+
 var checks = 0
 func check(_ value: Bool, _ label: String) {
     guard value else { fatalError("Failed: \(label)") }
@@ -149,7 +151,19 @@ func row(_ a: String, _ b: String, _ c: String, reserve: [CGRect] = []) -> Confl
 }
 for (a,b,c,expected) in [("Оставить оба","Остановить","Заменить",ConflictChoice.keep),
                         ("Пропустить","Остановить","Заменить",.skip),
-                        ("Keep Both","Stop","Replace",.keep), ("Skip","Stop","Replace",.skip)] {
+                        ("Keep Both","Stop","Replace",.keep), ("Skip","Stop","Replace",.skip),
+                        ("Beide behalten","Stoppen","Ersetzen",.keep),
+                        ("Überspringen","Stoppen","Ersetzen",.skip),
+                        ("Garder les deux","Arrêter","Remplacer",.keep),
+                        ("Ignorer","Arrêter","Remplacer",.skip),
+                        ("Guardar ambos","Detener","Reemplazar",.keep),
+                        ("Omitir","Detener","Reemplazar",.skip),
+                        ("Manter Ambos","Parar","Substituir",.keep),
+                        ("Ignorar","Parar","Substituir",.skip),
+                        ("両方とも残す","中止","置き換える",.keep),
+                        ("スキップ","中止","置き換える",.skip),
+                        ("保留两者","停止","替换",.keep),
+                        ("跳过","停止","替换",.skip)] {
     let buttons = row(a,b,c)!
     check(buttons.current == expected && !buttons.extraOnly, "Finder conflict matching")
     check(buttons.frame.maxX == 212 && buttons.frame.minX >= box.minX + 6, "does not cover Stop or Replace")
@@ -160,4 +174,29 @@ check(row("Заменить","Остановить","Пропустить") == n
 check(row("Удалить","Остановить","Заменить") == nil, "unrelated alert rejected")
 check(row("Оставить оба","Пропустить","Заменить") == nil, "not a three-button conflict")
 check(ConflictChoice(title: "Заменить") == nil && ConflictChoice(title: "Stop") == nil, "no destructive action")
-print("OK · \(checks) size, selection, layout, permission, preference and collision checks")
+check(row("Zusammenführen","Stoppen","Ersetzen") == nil, "localized merge stays native")
+check(row("Beide behalten","Stoppen","Ersetzen")?.labels == ConflictLabels(keep: "Beide behalten", skip: "Überspringen"),
+      "labels follow Finder’s language")
+
+// Every string in the interface is present in all languages, and the units
+// and decimal separators follow the selected language.
+for language in AppLanguage.allCases {
+    for key in LocalizationKey.allCases {
+        check(L10n.tables[language]?[key]?.isEmpty == false, "translation \(language.rawValue) \(key.rawValue)")
+    }
+}
+check(AppLanguage.resolve("pt-BR") == .pt && AppLanguage.resolve("zh-Hans") == .zh &&
+      AppLanguage.resolve("de-AT") == .de && AppLanguage.resolve("it-IT") == nil, "language identifiers")
+let formats: [(AppLanguage, String)] = [
+    (.ru, "1,25 МБ"), (.en, "1.25 MB"), (.de, "1,25 MB"), (.fr, "1,25 Mo"),
+    (.es, "1,25 MB"), (.pt, "1,25 MB"), (.ja, "1.25 MB"), (.zh, "1.25 MB")
+]
+for (language, expected) in formats {
+    L10n.current = language
+    let value = SizeText.format(1_250_000).replacingOccurrences(of: "\u{202F}", with: " ")
+    check(value == expected, "size format \(language.rawValue)")
+}
+L10n.current = .ru
+check(SizeText.label("1\u{202F}МБ") == "Общий размер: 1\u{202F}МБ", "Russian label after language tests")
+check(L10n.format(.feedbackNoFinderAccess, Int32(-1743)) == "Нет доступа к Finder (-1743)", "code interpolation")
+print("OK · \(checks) size, selection, layout, permission, preference, localization and collision checks")

@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer 显示当前 Finder 窗口的路径，前往您输入的文件夹，并计算所选文件和文件夹的大小。";
+"NSDesktopFolderUsageDescription" = "用于计算桌面上所选文件和文件夹的大小。";
+"NSDocumentsFolderUsageDescription" = "用于计算“文稿”中所选文件和文件夹的大小。";
+"NSDownloadsFolderUsageDescription" = "用于计算“下载”中所选文件和文件夹的大小。";
+"NSNetworkVolumesUsageDescription" = "用于计算网络宗卷上所选文件和文件夹的大小。";
+"NSRemovableVolumesUsageDescription" = "用于计算可移除宗卷上所选文件和文件夹的大小。";

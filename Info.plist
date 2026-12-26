@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>ru</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Finer</string>
 	<key>CFBundleExecutable</key>
@@ -16,14 +16,25 @@
 	<string>local.findelier.mac</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ru</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>pt</string>
+		<string>ja</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>Finer</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1.2</string>
+	<string>1.2.0</string>
 	<key>CFBundleVersion</key>
-	<string>8</string>
+	<string>9</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>LSMultipleInstancesProhibited</key>
@@ -31,20 +42,20 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Finer показывает путь активного окна Finder, переходит к введённой папке и считает размер выделенных файлов и папок.</string>
+	<string>Finer shows the path of the active Finder window, navigates to the folder you enter, and calculates the size of selected files and folders.</string>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Для подсчёта размера выделенных файлов и папок на рабочем столе.</string>
+	<string>Used to calculate the size of selected files and folders on the Desktop.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Для подсчёта размера выделенных файлов и папок в «Документах».</string>
+	<string>Used to calculate the size of selected files and folders in Documents.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
-	<string>Для подсчёта размера выделенных файлов и папок в «Загрузках».</string>
+	<string>Used to calculate the size of selected files and folders in Downloads.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSNetworkVolumesUsageDescription</key>
-	<string>Для подсчёта размера выделенных файлов и папок на сетевом диске.</string>
+	<string>Used to calculate the size of selected files and folders on network volumes.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>Для подсчёта размера выделенных файлов и папок на съёмном диске.</string>
+	<string>Used to calculate the size of selected files and folders on removable volumes.</string>
 </dict>
 </plist>

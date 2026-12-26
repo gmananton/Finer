@@ -187,8 +187,8 @@ enum SystemWindows {
         let appElement = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(appElement, 0.16)
         guard let raw = attribute(appElement, kAXWindowsAttribute as CFString) as? [AXUIElement] else { return [] }
-        let appName = SwitchText.singleLine(app.localizedName ?? app.bundleIdentifier ?? "Приложение",
-                                            fallback: "Приложение")
+        let appName = SwitchText.singleLine(app.localizedName ?? app.bundleIdentifier ?? L10n.t(.applicationFallback),
+                                            fallback: L10n.t(.applicationFallback))
         var result: [SwitchWindow] = []
         for element in raw {
             guard let id = windowID(of: element), let info = windowAttributes(element),

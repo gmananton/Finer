@@ -7,6 +7,7 @@ import ApplicationServices
 @main
 struct MotionTest {
     @MainActor static func main() {
+        L10n.current = .ru
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         DispatchQueue.main.async {
@@ -32,7 +33,8 @@ struct MotionTest {
             let bounds = Layout.cocoaFrame(test.frame, primaryHeight: h)
             let row = ConflictRow(current: .keep, index: 0,
                                   frame: CGRect(x: bounds.minX + 8, y: bounds.maxY - 33, width: 197, height: 22),
-                                  gap: 6, extraOnly: false)
+                                  gap: 6, extraOnly: false,
+                                  labels: ConflictLabels(keep: "Оставить оба", skip: "Пропустить"))
             let own = AXUIElementCreateApplication(getpid())
             let dialog = ConflictDialog(pid: getpid(), root: own, button: own, row: row,
                                          message: ["Test"], dialogBounds: bounds, originalWidth: 95.5, stopButton: nil)

@@ -37,7 +37,7 @@ final class ConflictPanel: NSPanel {
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        title = "Finer · Совпадение имён"
+        title = L10n.t(.conflictPanelTitle)
         isOpaque = false
         backgroundColor = .clear
         isReleasedWhenClosed = false
@@ -75,6 +75,12 @@ final class ConflictPanel: NSPanel {
     func display(_ dialog: ConflictDialog) {
         guard let screen = NSScreen.screens.first else { return }
         let row = dialog.row
+        title = L10n.t(.conflictPanelTitle)
+        let labels = row.labels ?? ConflictLabels(keep: L10n.t(.conflictKeepBoth), skip: L10n.t(.conflictSkip))
+        keep.title = labels.keep
+        skip.title = labels.skip
+        keep.setAccessibilityLabel(labels.keep)
+        skip.setAccessibilityLabel(labels.skip)
         var rect = Layout.cocoaFrame(row.frame, primaryHeight: screen.frame.height)
         if row.extraOnly, let host = NSScreen.screens.first(where: { $0.frame.intersects(rect) }),
            rect.minY < host.visibleFrame.minY {

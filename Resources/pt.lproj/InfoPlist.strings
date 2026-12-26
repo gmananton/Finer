@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "O Finer mostra o caminho da janela ativa do Finder, navega até a pasta informada e calcula o tamanho dos arquivos e pastas selecionados.";
+"NSDesktopFolderUsageDescription" = "Para calcular o tamanho dos arquivos e pastas selecionados na Mesa.";
+"NSDocumentsFolderUsageDescription" = "Para calcular o tamanho dos arquivos e pastas selecionados em Documentos.";
+"NSDownloadsFolderUsageDescription" = "Para calcular o tamanho dos arquivos e pastas selecionados em Downloads.";
+"NSNetworkVolumesUsageDescription" = "Para calcular o tamanho dos arquivos e pastas selecionados em volumes de rede.";
+"NSRemovableVolumesUsageDescription" = "Para calcular o tamanho dos arquivos e pastas selecionados em volumes removíveis.";

@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer affiche le chemin de la fenêtre Finder active, accède au dossier saisi et calcule la taille des fichiers et dossiers sélectionnés.";
+"NSDesktopFolderUsageDescription" = "Pour calculer la taille des fichiers et dossiers sélectionnés sur le Bureau.";
+"NSDocumentsFolderUsageDescription" = "Pour calculer la taille des fichiers et dossiers sélectionnés dans Documents.";
+"NSDownloadsFolderUsageDescription" = "Pour calculer la taille des fichiers et dossiers sélectionnés dans Téléchargements.";
+"NSNetworkVolumesUsageDescription" = "Pour calculer la taille des fichiers et dossiers sélectionnés sur les volumes réseau.";
+"NSRemovableVolumesUsageDescription" = "Pour calculer la taille des fichiers et dossiers sélectionnés sur les volumes amovibles.";

@@ -11,6 +11,11 @@ app="$stage/Finer.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"
 cp Resources/Selection.applescript Resources/Finer.icns "$app/Contents/Resources/"
+shopt -s nullglob
+for dir in Resources/*.lproj; do
+    ditto "$dir" "$app/Contents/Resources/$(basename "$dir")"
+done
+shopt -u nullglob
 # Keep the original .icns for older systems. Compile the native icon separately
 # so the generated fallback doesn't overwrite the supplied 10-size icon.
 if xcrun --find ictool >/dev/null 2>&1 && xcrun --find actool >/dev/null 2>&1; then

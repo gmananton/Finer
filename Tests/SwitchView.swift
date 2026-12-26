@@ -54,6 +54,7 @@ func fixture(_ count: Int, pid: pid_t) -> [SwitchWindow] {
 @main
 struct SwitchPanelTests {
     @MainActor static func main() {
+        L10n.current = .ru
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         DispatchQueue.main.async {

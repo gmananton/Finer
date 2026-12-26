@@ -20,7 +20,7 @@ final class SwitchTileView: NSView {
         didSet {
             if isSelected != oldValue {
                 needsDisplay = true
-                setAccessibilityValue(isSelected ? "Выбрано" : nil)
+                setAccessibilityValue(isSelected ? L10n.t(.switchSelected) : nil)
             }
         }
     }
@@ -202,7 +202,7 @@ final class SwitcherPanel: NSPanel {
         isReleasedWhenClosed = false
         isExcludedFromWindowsMenu = true
         appearance = NSAppearance(named: .darkAqua)
-        setAccessibilityLabel("Finer — переключение окон")
+        setAccessibilityLabel(L10n.t(.switchPanelLabel))
 
         backdrop.material = .hudWindow
         backdrop.blendingMode = .behindWindow
@@ -260,6 +260,7 @@ final class SwitcherPanel: NSPanel {
         }
         layoutContents()
         rebuildTiles()
+        setAccessibilityLabel(L10n.t(.switchPanelLabel))
         orderFrontRegardless()
     }
 

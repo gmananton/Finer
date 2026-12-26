@@ -3,6 +3,7 @@ import AppKit
 @main
 struct PanelTest {
     @MainActor static func main() {
+        L10n.current = .ru
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         DispatchQueue.main.async {

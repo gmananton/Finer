@@ -15,7 +15,7 @@ struct FinderFailure: LocalizedError {
     let code: Int32
     var accessDenied: Bool { code == -1743 || code == -1744 || code == -10004 }
     var errorDescription: String? {
-        accessDenied ? "Нет разрешения на управление Finder." : "Ошибка Finder (\(code))."
+        accessDenied ? L10n.t(.finderErrorAccess) : L10n.format(.finderErrorCode, code)
     }
 }
 

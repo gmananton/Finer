@@ -2,17 +2,73 @@ import AppKit
 import ApplicationServices
 import Carbon
 
+/// The two alternative button labels in Finder's conflict dialog, in the
+/// language Finder is currently using. Finer displays these same labels over
+/// the native alternative button, regardless of the app interface language.
+struct ConflictLabels: Equatable {
+    let keep: String
+    let skip: String
+}
+
 /// Only the two non-replacing choices have a programmatic action.
 enum ConflictChoice: Int, CaseIterable {
     case keep, skip
-    var title: String { self == .keep ? "Оставить оба" : "Пропустить" }
+    var title: String { self == .keep ? L10n.t(.conflictKeepBoth) : L10n.t(.conflictSkip) }
     var other: Self { self == .keep ? .skip : .keep }
     init?(title: String) {
-        switch title {
-        case "Оставить оба", "Сохранить оба", "Keep Both": self = .keep
-        case "Пропустить", "Skip": self = .skip
-        default: return nil
-        }
+        guard let choice = ConflictTitles.choice(title) else { return nil }
+        self = choice
+    }
+}
+
+/// Finder button titles in every supported system language. The first set is
+/// also used by the synthetic tests. Stop/Replace/Merge are matched so that
+/// generic alerts and folder merges never get Finer's extra buttons.
+private enum ConflictTitles {
+    struct LanguageSet {
+        let keep: Set<String>
+        let skip: Set<String>
+        let labels: ConflictLabels
+    }
+
+    static let languages: [LanguageSet] = [
+        LanguageSet(keep: ["Оставить оба", "Сохранить оба"], skip: ["Пропустить"],
+                    labels: ConflictLabels(keep: "Оставить оба", skip: "Пропустить")),
+        LanguageSet(keep: ["Keep Both"], skip: ["Skip"],
+                    labels: ConflictLabels(keep: "Keep Both", skip: "Skip")),
+        LanguageSet(keep: ["Beide behalten"], skip: ["Überspringen"],
+                    labels: ConflictLabels(keep: "Beide behalten", skip: "Überspringen")),
+        LanguageSet(keep: ["Garder les deux", "Conserver les deux"], skip: ["Ignorer"],
+                    labels: ConflictLabels(keep: "Garder les deux", skip: "Ignorer")),
+        LanguageSet(keep: ["Guardar ambos"], skip: ["Omitir"],
+                    labels: ConflictLabels(keep: "Guardar ambos", skip: "Omitir")),
+        LanguageSet(keep: ["Manter Ambos"], skip: ["Ignorar"],
+                    labels: ConflictLabels(keep: "Manter Ambos", skip: "Ignorar")),
+        LanguageSet(keep: ["Manter ambos"], skip: ["Ignorar"],
+                    labels: ConflictLabels(keep: "Manter ambos", skip: "Ignorar")),
+        LanguageSet(keep: ["両方とも残す"], skip: ["スキップ"],
+                    labels: ConflictLabels(keep: "両方とも残す", skip: "スキップ")),
+        LanguageSet(keep: ["保留两者"], skip: ["跳过"],
+                    labels: ConflictLabels(keep: "保留两者", skip: "跳过")),
+        LanguageSet(keep: ["兩者皆保留"], skip: ["略過"],
+                    labels: ConflictLabels(keep: "兩者皆保留", skip: "略過"))
+    ]
+
+    static let stop: Set<String> = ["Остановить", "Stop", "Stoppen", "Arrêter", "Detener",
+                                   "Parar", "中止", "停止"]
+    static let replace: Set<String> = ["Заменить", "Replace", "Ersetzen", "Remplacer",
+                                       "Reemplazar", "Substituir", "置き換える", "替换", "取代"]
+    static let merge: Set<String> = ["Объединить", "Merge", "Zusammenführen", "Fusionner",
+                                     "Fusionar", "Combinar", "結合", "合并", "合併"]
+
+    static func choice(_ title: String) -> ConflictChoice? {
+        if languages.contains(where: { $0.keep.contains(title) }) { return .keep }
+        if languages.contains(where: { $0.skip.contains(title) }) { return .skip }
+        return nil
+    }
+
+    static func labels(for title: String) -> ConflictLabels? {
+        languages.first(where: { $0.keep.contains(title) || $0.skip.contains(title) })?.labels
     }
 }
 
@@ -27,14 +83,15 @@ struct ConflictRow: Equatable {
     let frame: CGRect
     let gap: CGFloat
     let extraOnly: Bool
+    let labels: ConflictLabels?
 
     /// Do not confuse an overwrite alert with a folder merge or a generic alert.
     static func match(dialog: CGRect, buttons: [ConflictControl], reserved: [CGRect]) -> Self? {
         let options = buttons.indices.filter { ConflictChoice(title: buttons[$0].title) != nil }
         guard options.count == 1, let i = options.first, let current = ConflictChoice(title: buttons[i].title),
-              let stop = buttons.first(where: { ["Остановить", "Stop"].contains($0.title) })?.frame,
-              let replace = buttons.first(where: { ["Заменить", "Replace"].contains($0.title) })?.frame,
-              !buttons.contains(where: { ["Объединить", "Merge"].contains($0.title) }) else { return nil }
+              let stop = buttons.first(where: { ConflictTitles.stop.contains($0.title) })?.frame,
+              let replace = buttons.first(where: { ConflictTitles.replace.contains($0.title) })?.frame,
+              !buttons.contains(where: { ConflictTitles.merge.contains($0.title) }) else { return nil }
         let alt = buttons[i].frame
         guard [alt, stop, replace].allSatisfy({ dialog.insetBy(dx: -2, dy: -2).contains($0)
                 && $0.width >= 42 && $0.height >= 15 && $0.height <= 44 && abs($0.midY - alt.midY) <= 3 }),
@@ -47,9 +104,11 @@ struct ConflictRow: Equatable {
         if width < 79 || alt.width < 72 || blocked.contains(where: { $0.intersects(extra) }) {
             // A checkbox or a narrow dialog may already use the free space.
             let separate = CGRect(x: alt.minX, y: dialog.maxY + 4, width: max(112, alt.width), height: 26)
-            return Self(current: current, index: i, frame: separate, gap: 0, extraOnly: true)
+            return Self(current: current, index: i, frame: separate, gap: 0, extraOnly: true,
+                        labels: ConflictTitles.labels(for: buttons[i].title))
         }
-        return Self(current: current, index: i, frame: extra.union(alt), gap: gap, extraOnly: false)
+        return Self(current: current, index: i, frame: extra.union(alt), gap: gap, extraOnly: false,
+                    labels: ConflictTitles.labels(for: buttons[i].title))
     }
 }
 
@@ -189,7 +248,7 @@ struct ConflictDialog {
         visit(children, 0)
         guard let row = ConflictRow.match(dialog: bounds, buttons: controls, reserved: reserved),
               AX.enabled(actions[row.index]),
-              let stopIndex = controls.firstIndex(where: { ["Остановить", "Stop"].contains($0.title) })
+              let stopIndex = controls.firstIndex(where: { ConflictTitles.stop.contains($0.title) })
         else { return nil }
         return Self(pid: pid, root: root, button: actions[row.index], row: row, message: message,
                     dialogBounds: bounds, originalWidth: controls[row.index].frame.width,
@@ -269,7 +328,7 @@ struct ConflictDialog {
     func cancelCopy(cancelled: () -> Bool) -> Bool {
         guard isActive(cancelled: cancelled), let fresh = Self.focused(pid: pid), samePrompt(as: fresh),
               let stop = fresh.stopButton, AX.enabled(stop),
-              ["Остановить", "Stop"].contains(AX.title(stop)) else { return false }
+              ConflictTitles.stop.contains(AX.title(stop)) else { return false }
         AXUIElementSetMessagingTimeout(stop, 0.65)
         let status = AXUIElementPerformAction(stop, kAXPressAction as CFString)
         // As with the alternative buttons, a modal action can close the target

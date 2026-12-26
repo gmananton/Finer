@@ -112,6 +112,7 @@ final class TestTarget: NSObject {
         let suite = "Finer.UI." + UUID().uuidString
         let store = UserDefaults(suiteName: suite)!
         store.set(true, forKey: "askedAX")
+        store.set("ru", forKey: "language")
         let app = App(defaults: store)
         let menu = NSMenu()
         let icon = MenuIcon.make()
@@ -153,6 +154,29 @@ final class TestTarget: NSObject {
                 }
             }
         }
+        app.menuNeedsUpdate(menu)
+        let languageMenu = menu.item(withTitle: "Язык")?.submenu
+        let languageNames = ["Русский", "English", "Deutsch", "Français", "Español", "Português", "日本語", "简体中文"]
+        precondition(languageMenu != nil)
+        precondition(languageMenu!.item(withTitle: "Как в системе") != nil)
+        for name in languageNames {
+            precondition(languageMenu!.item(withTitle: name) != nil)
+        }
+        precondition(languageMenu!.item(withTitle: "Русский")?.state == .on)
+        let english = languageMenu!.item(withTitle: "English")!
+        _ = app.perform(english.action!, with: english)
+        app.menuNeedsUpdate(menu)
+        precondition(menu.item(withTitle: "Path bar") != nil)
+        precondition(menu.items.last?.title == "Quit Finer")
+        precondition(store.string(forKey: "language") == "en")
+        let englishMenu = menu.item(withTitle: "Language")!.submenu!
+        precondition(englishMenu.item(withTitle: "English")?.state == .on)
+        let russian = englishMenu.item(withTitle: "Русский")!
+        _ = app.perform(russian.action!, with: russian)
+        app.menuNeedsUpdate(menu)
+        precondition(store.string(forKey: "language") == "ru")
+        precondition(menu.item(withTitle: "Строка пути") != nil)
+        print("OK • Language menu switches all menu labels and the language preference")
         store.removePersistentDomain(forName: suite)
         print("OK • Every combination of the four menu checkmarks")
         setup()
@@ -209,6 +233,7 @@ struct InterfaceTest {
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
+        L10n.current = .ru
         let test = TestTarget()
         DispatchQueue.main.async { test.run() }
         DispatchQueue.main.asyncAfter(deadline: .now()+6) { print("FAIL • timeout"); exit(1) }

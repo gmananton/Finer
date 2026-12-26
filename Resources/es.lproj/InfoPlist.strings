@@ -1,0 +1,6 @@
+"NSAppleEventsUsageDescription" = "Finer muestra la ruta de la ventana activa de Finder, navega a la carpeta indicada y calcula el tamaño de los archivos y carpetas seleccionados.";
+"NSDesktopFolderUsageDescription" = "Para calcular el tamaño de los archivos y carpetas seleccionados en el Escritorio.";
+"NSDocumentsFolderUsageDescription" = "Para calcular el tamaño de los archivos y carpetas seleccionados en Documentos.";
+"NSDownloadsFolderUsageDescription" = "Para calcular el tamaño de los archivos y carpetas seleccionados en Descargas.";
+"NSNetworkVolumesUsageDescription" = "Para calcular el tamaño de los archivos y carpetas seleccionados en volúmenes de red.";
+"NSRemovableVolumesUsageDescription" = "Para calcular el tamaño de los archivos y carpetas seleccionados en volúmenes extraíbles.";

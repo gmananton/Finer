@@ -4,6 +4,7 @@ import CoreGraphics
 @main
 struct Tests {
     static func main() throws {
+        L10n.current = .ru
         let home = NSHomeDirectory()
         let examples: [(String, String?, String)] = [
             ("/", nil, "/"), ("~", nil, home), ("~/Downloads", nil, home + "/Downloads"),

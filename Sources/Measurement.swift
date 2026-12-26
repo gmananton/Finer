@@ -22,10 +22,10 @@ struct Selection: Equatable {
 }
 
 enum SizeText {
-    static func label(_ value: String) -> String { "Общий размер: " + value }
+    static func label(_ value: String) -> String { L10n.format(.sizeLabel, value) }
 
     static func format(_ bytes: Int64, compact: Bool = false) -> String {
-        let units = ["Б", "КБ", "МБ", "ГБ", "ТБ", "ПБ", "ЭБ"]
+        let units = L10n.units
         var unit = 0
         var value = Double(bytes)
         while value >= 1000 && unit < units.count - 1 {
@@ -39,7 +39,7 @@ enum SizeText {
             unit += 1
         }
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.locale = L10n.locale
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = digits
@@ -49,7 +49,7 @@ enum SizeText {
     }
     static func exact(_ bytes: Int64) -> String {
         let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.locale = L10n.locale
         formatter.numberStyle = .decimal
         return formatter.string(from: NSNumber(value: bytes)) ?? String(bytes)
     }
