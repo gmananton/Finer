@@ -1,6 +1,8 @@
 # Finer — контекст для следующей сессии
 
-Состояние на **26 декабря 2026 года, 14:41 МСК**. Рабочая папка на этом Mac — `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В корне проекта Git-репозитория нет; рабочий клон для GitHub — `work/github/Finer`. Пользователь общается на русском.
+Пользователь общается на русском. Работайте в корне текущего Git-репозитория, рядом с этим файлом. Здесь находятся `Sources/`, `Tests/`, `Resources/`, `./test.sh` и `./build.sh`.
+
+Состояние на **26 декабря 2026 года, 14:41 МСК**. Пути `outputs/` и `work/` в журнале и примерах публикации относятся к прежней рабочей папке `/Users/gman/Documents/Codex/2026-12-25/macos-finder-windows`. В ней исходники лежали в `outputs/Finer-Source`, а клон для GitHub — в `work/github/Finer`.
 
 ## С чего продолжить
 
@@ -8,17 +10,17 @@
 
 | Что искать | Где находится |
 | --- | --- |
-| Актуальный проект для правок | [outputs/Finer-Source](outputs/Finer-Source/) |
-| Инструкция пользователя, сочетания клавиш и восстановление доступа | [README.md](outputs/Finer-Source/README.md) |
+| Актуальный проект для правок | [Корень репозитория](./) |
+| Инструкция пользователя, сочетания клавиш и восстановление доступа | [README.md](README.md) |
 | Проверенный выпуск 1.2.0 с приложением и исходниками | [outputs/Finer-1.2.0.zip](outputs/Finer-1.2.0.zip) |
 | Публичный репозиторий на GitHub | https://github.com/gmananton/Finer (ветка `main`) |
-| Рабочий клон для публикации | [work/github/Finer](work/github/Finer/) |
+| Прежний клон для публикации | `work/github/Finer` |
 | Релиз 1.2.0 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.2.0 |
 | Предыдущий выпуск 1.1.2 | [outputs/Finer-1.1.2.zip](outputs/Finer-1.1.2.zip) |
 | Предыдущий релиз 1.1.2 на GitHub | https://github.com/gmananton/Finer/releases/tag/v1.1.2 |
 | Выпуск 1.1.1 | [outputs/Finer-1.1.1.zip](outputs/Finer-1.1.1.zip) |
 | Выпуск 1.1.0 | [outputs/Finer-1.1.0.zip](outputs/Finer-1.1.0.zip) |
-| Версия, идентификатор, системные требования | [Info.plist](outputs/Finer-Source/Info.plist) |
+| Версия, идентификатор, системные требования | [Info.plist](Info.plist) |
 | Выпуск 1.0.4 | [outputs/Finer-1.0.4.zip](outputs/Finer-1.0.4.zip) |
 | Исходники 1.0.4 без приложения | [work/switch/Finer-Source-1.0.4](work/switch/Finer-Source-1.0.4/) |
 | Диагностика переключателя и снимки панели | [work/switch](work/switch/) |
@@ -29,7 +31,7 @@ SHA-256 архива 1.1.2 — `173bf13d26e347b3f496d66bf13cc65dc4dc430cf7dac9f6
 
 ## GitHub
 
-- Публичный репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. В корне — исходники Finer 1.2.0, англоязычный `README.md`, `CONTEXT.md` и `docs/screenshots/`.
+- Публичный репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. В корне — исходники Finer 1.2.0, англоязычный `README.md`, `AGENTS.md` и `docs/screenshots/`.
 - Релиз [v1.2.0](https://github.com/gmananton/Finer/releases/tag/v1.2.0) содержит `Finer-1.2.0.zip` и `Finer-1.2.0.zip.sha256`. Предыдущий релиз [v1.1.2](https://github.com/gmananton/Finer/releases/tag/v1.1.2) остаётся доступным.
 - Описание репозитория и релизные заметки переведены на английский; у репозитория обновлены topics (включая языки/локализацию). В описании перечислены поддерживаемые языки интерфейса.
 - Скриншоты в `docs/screenshots/` теперь англоязычные: `finder.png` (Project North, путь в режиме редактирования и `Total size: 3.69 MB`), `switcher.png` (переключатель на 8 тестовых окнах), `conflict.png` (английский диалог Finder с кнопками Keep Both / Skip / Stop / Replace). На всех — только тестовые данные; боковая панель Finder скрыта. Для Finder-кадров использован настоящий Finder с временным английским языком и локалью для процесса Finder; для переключателя — реальный `SwitcherPanel` и тестовые окна с нарисованными превью.
@@ -191,7 +193,7 @@ Finder меняет действие одной кнопки при нажати
 Нужны Swift и macOS SDK. Скрипты используют Swift 5, минимум macOS 13, собирают `arm64` и `x86_64` и объединяют их через `lipo`. При доступных инструментах Icon Composer собирается `Assets.car`, иначе используется готовый `.icns`.
 
 ```bash
-cd /Users/gman/Documents/Codex/2026-12-25/macos-finder-windows/outputs/Finer-Source
+cd "$(git rev-parse --show-toplevel)"
 ./test.sh
 ./test.sh --ui
 ```
@@ -211,7 +213,7 @@ lipo -archs "$stage/Finer.app/Contents/MacOS/Finer"
 
 Ниже — порядок выпуска очередной версии. Пример с версией `1.2.0`; для следующей версии замените её везде. Репозиторий: [gmananton/Finer](https://github.com/gmananton/Finer), ветка `main`. Токен GitHub не записывать в файлы репозитория, в URL remote или в `.git/config`; использовать локальную переменную `GH_TOKEN` и временный `GIT_ASKPASS`, который удаляется после пуша.
 
-1. **Подготовка.** Обновить `CFBundleShortVersionString` и `CFBundleVersion` в `Info.plist`; перевести/дописать README, скриншоты и этот `CONTEXT.md`; для нового языка добавить `.lproj/InfoPlist.strings` и язык в `AppLanguage` и `CFBundleLocalizations`. Прогнать `./test.sh` и `./test.sh --ui`.
+1. **Подготовка.** Обновить `CFBundleShortVersionString` и `CFBundleVersion` в `Info.plist`; перевести/дописать README, скриншоты и этот `AGENTS.md`; для нового языка добавить `.lproj/InfoPlist.strings` и язык в `AppLanguage` и `CFBundleLocalizations`. Прогнать `./test.sh` и `./test.sh --ui`.
 2. **Сборка.** Собрать в отдельную временную папку, проверить подпись и оба среза:
    ```bash
    stage="$(mktemp -d "${TMPDIR:-/tmp}/Finer-release.XXXXXX")"
@@ -259,7 +261,7 @@ lipo -archs "$stage/Finer.app/Contents/MacOS/Finer"
      "https://uploads.github.com/repos/gmananton/Finer/releases/$ID/assets?name=Finer-1.2.0.zip.sha256"
    ```
 6. **Метаданные репозитория.** Через `PATCH /repos/gmananton/Finer` обновить англоязычное описание (`description`), homepage и при необходимости `PUT /repos/gmananton/Finer/topics` (добавлять языки/локализацию). Старые релизы можно оставлять как есть; если требуется единый английский фасад, перевести и их заметки через `PATCH /repos/gmananton/Finer/releases/<id>`.
-7. **Проверка после публикации.** Открыть страницу репозитория и `releases/latest`; проверить, что README и все картинки загружаются (HTTP 200), тег указывает на нужный коммит, скачанный ассет совпадает по SHA-256. Обновить в `CONTEXT.md` и `README.md` версию/ссылку и закоммитить, если это не было сделано до релиза.
+7. **Проверка после публикации.** Открыть страницу репозитория и `releases/latest`; проверить, что README и все картинки загружаются (HTTP 200), тег указывает на нужный коммит, скачанный ассет совпадает по SHA-256. Обновить в `AGENTS.md` и `README.md` версию/ссылку и закоммитить, если это не было сделано до релиза.
 8. **Скриншоты.** Для англоязычного репозитория снимать на английском Finder и английском Finer. На этой машине проверенный способ: скрыть боковую панель Finder (⌃⌘S), временно задать Finder `AppleLanguages = en-US` и `AppleLocale = en_US` (`defaults write com.apple.finder ...`, затем `killall Finder`), а язык Finer переключить в меню на English. Снимать через Terminal (у него есть Screen Recording): `open -g -a Terminal script.command`, свернуть окно Terminal, `screencapture -x -R x,y,w,h`. Использовать только тестовые файлы из `work/screenshots/demo-data-en` (или временной копии), не показывать личную боковую панель и личные окна. После съёмки удалить тестовые окна/файлы, вернуть `language` Finer, `AppleLanguages`/`AppleLocale` Finder и видимость боковой панели в исходное состояние. Генератор переключателя — `work/screenshots/SwitcherWallpaperDemo.swift`; вспомогательные утилиты — `SelectFinderIcons.swift`, `TerminalMinimize.swift`, `RaiseFinder.swift`, `CopyConflictDemo.swift`.
 9. **После замены приложения.** Завершить старый Finer, заменить `/Applications/Finer.app`, выдать разрешения заново (см. раздел о TCC); проверить версию, подпись, галочки в меню и что в Spotlight остался один экземпляр.
 
@@ -279,7 +281,7 @@ codesign --verify --deep --strict --verbose=2 /Applications/Finer.app
 
 ## Карта проекта
 
-Все пути в таблице ниже (кроме отдельно указанных) отсчитываются от [outputs/Finer-Source](outputs/Finer-Source/).
+Пути в таблице отсчитываются от корня репозитория. Вспомогательные файлы из `work/` остались в прежней рабочей папке.
 
 | Файлы | Назначение |
 | --- | --- |
@@ -297,7 +299,7 @@ codesign --verify --deep --strict --verbose=2 /Applications/Finer.app
 | `Sources/Switcher.swift` | `SwitcherTap` (HID event tap) и `Switcher` (сессия, MRU, инвентарь, автоповтор, кэш и фоновый прогрев превью, активация, пауза, служебные таймеры). |
 | `Tests/Paths.swift`, `main.swift`, `Panel.swift`, `Motion.swift`, `Interface.swift` | Тесты; `main.swift` включает полноту переводов, форматы размера, подписи Finder на всех языках, `Interface.swift` — меню языка и переключение русского/английского. В `test.sh` во все цели добавлен `Localization.swift`, а также новые цели переключателя. |
 | `Tests/Switch.swift`, `SwitchView.swift` | Чистые проверки переключателя и AppKit-проверка панели. |
-| `README.md`, `Info.plist`, `build.sh`, `test.sh`, `CONTEXT.md`, `docs/screenshots/` | Документация и версия 1.2.0 / 9; `README.md` и три англоязычных скриншота; `Info.plist` с `CFBundleLocalizations`; `build.sh` копирует `Resources/*.lproj`; `test.sh` — цели с Localization. `CONTEXT.md` — публичный журнал и инструкция по публикации. |
+| `README.md`, `Info.plist`, `build.sh`, `test.sh`, `AGENTS.md`, `docs/screenshots/` | Документация и версия 1.2.0 / 9; `README.md` и три англоязычных скриншота; `Info.plist` с `CFBundleLocalizations`; `build.sh` копирует `Resources/*.lproj`; `test.sh` — цели с Localization. `AGENTS.md` — публичный журнал и инструкция по публикации. |
 | `work/switch/probes/README.md` | Описание диагностических утилит, которыми проверялись tap, TCC, меню, полноэкранные Space и превью. |
 | `work/choices/EscapeDialog.swift`, `work/choices/lab` | Проверка Esc на реальном диалоге: активация Finder, отправка Esc и чтение кнопок диалога; `lab` создаёт тестовую папку и вызывает копирование перетаскиванием. Временные каталоги после проверки удалены. |
 | `Resources/<lang>.lproj/InfoPlist.strings` | Локализованные системные описания доступа (папки и Apple Events) для en, ru, de, fr, es, pt, ja, zh-Hans. |

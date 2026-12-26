@@ -133,4 +133,4 @@ Building requires Apple’s developer tools with Swift and the macOS SDK. From t
 
 The app appears in `build/Finer.app`. The `--ui` test opens temporary AppKit windows and uses a separate pasteboard. It simulates the dialog inside its own process, does not perform operations in Finder, and also checks the window-switcher layout. On a locked screen, the part of the test that requires window focus is skipped.
 
-The detailed development journal, technical notes, and change history (in Russian) are in [CONTEXT.md](CONTEXT.md).
+The detailed development journal, technical notes, and change history (in Russian) are in [AGENTS.md](AGENTS.md).
